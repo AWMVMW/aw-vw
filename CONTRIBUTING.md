@@ -6,22 +6,24 @@
 
 ## 开发环境
 
-### 服务端（`server/`）
+### 独立服务端（`server/`）
 
 - Python 3.10+
 - 依赖：`pip install -r requirements.txt`
 - 本地运行：`uvicorn app.main:app --host 0.0.0.0 --port 8000`（Windows 也可运行 `start-server.bat`）
 - 配置：复制 `.env.example` 为 `.env`，按需修改连接密钥与端口；`.env` 不入库。
 
-### 安卓被控端（`client/`）
+### 安卓端（`client/`）
 
 - JDK 17、Gradle 8.2、Android SDK（compileSdk 34 / minSdk 22）
+- 两个模块：`:app`（AW Agent 被控端）、`:controller`（AW Console 主控端，含内嵌本地服务端）。
 - 命令行构建：
 
 ```bash
 cd client
 ./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+# :app  产物：app/build/outputs/apk/debug/app-debug.apk
+# :controller 产物：controller/build/outputs/apk/debug/
 ```
 
 > 注意：Gradle 8.2 不兼容 JDK 24/25，构建时请显式指定 JDK 17。
@@ -47,7 +49,7 @@ cd client
 
 ## 提交前检查
 
-- 服务端与安卓端均可正常构建、启动，基础连接与命令投递可用。
+- 独立服务端与两个安卓模块均可正常构建、启动，基础连接与命令投递可用。
 - 新增/修改界面文案时，三语（简体中文 / English / 繁体中文）字符串需同步更新。
 - 不要提交 `.env`、密钥、Token、`build/` 产物、APK 与本机运行日志（`.gitignore` 已覆盖）。
 - 涉及权限、鉴权、设备控制的改动，请在说明里写清对应的系统限制与授权前提。
