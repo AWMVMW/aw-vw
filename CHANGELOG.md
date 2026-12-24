@@ -1,6 +1,6 @@
 # 更新记录（CHANGELOG）
 
-> 自托管的远程工作区：VW Server（FastAPI 服务端，含 Web 控制面板）+ AW Agent（Kotlin 安卓被控端）+ AW Console（主控端），通过局域网 WebSocket 互联。
+> 自托管的远程工作区：AW Agent（Kotlin 安卓被控端）+ AW Console（主控端，内置一套对齐后端的 Kotlin 本地服务端）+ VW Server（独立 Python FastAPI 后端，含 Web 控制面板）；两套后端鉴权与消息语义对齐，通过局域网 WebSocket 互联，面板与被控端可互通。
 > 本文以**当前功能与核心特性**为主，历史版本按阶段简述；逐条提交明细以仓库 Git 历史为准。
 
 ## 主要功能与核心特性
