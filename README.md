@@ -12,12 +12,26 @@
 三部分组成，默认仅在局域网内通信：
 
 - **AW Agent（被控端）**：装在被远程的安卓手机上，负责采集屏幕、执行操作、上报状态。
-- **VW Server（服务端）**：运行在电脑或服务器上，负责设备接入、指令转发与数据存储，自带网页控制面板。
-- **AW Console（主控端）**：安卓版控制 App；也可以直接用浏览器打开网页面板操作。
+- **VW Server（独立服务端）**：Python FastAPI 后端，跑在电脑或服务器上，负责设备接入、指令转发与数据存储，自带网页控制面板。
+- **AW Console（主控端）**：安卓控制 App，**内置一套本地服务端**（Kotlin / NanoHTTPD），默认启动本机内嵌服务即可直接管控；也可作为壳连接独立服务端，或直接用浏览器打开网页面板操作。
 
 > 功能全貌与版本演进见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 架构
+
+服务端能力有两套并行实现，对应两种部署形态：
+
+**形态一：主控端内嵌服务端（`client/controller`，无需电脑后端）**
+
+```
+┌──────────────────────────────────────┐  /ws/device/{id}?key&token  ┌────────────────────┐
+│  AW Console（主控端 App）              │ ◄─────────────────────────► │  Android 被控端     │
+│  内嵌本地服务端 HTTP 18080 / WS 18081 │   设备独立 Token + 连接密钥    │  Kotlin / 前台服务  │
+│  内嵌单文件面板 + 鉴权 / 账号 / 审计   │                              │                    │
+└──────────────────────────────────────┘                              └────────────────────┘
+```
+
+**形态二：独立 Python 后端（`server/`）**
 
 ```
 ┌────────────────────┐  /ws/panel?token=   ┌─────────────────────┐  /ws/device/{id}?key&token  ┌────────────────────┐
@@ -26,8 +40,9 @@
 └────────────────────┘                      └─────────────────────┘                              └────────────────────┘
 ```
 
-- 面板：浏览器登录后凭会话 Token 连接 `/ws/panel`。
+- 面板：浏览器或 Console 登录后凭会话 Token 连接 `/ws/panel`。
 - 设备：安卓端凭连接密钥 + 设备独立 Token 连接 `/ws/device/{device_id}`。
+- 两套后端的鉴权、账号、设备 Token、命令投递与审计语义对齐，面板与被控端可互通。
 
 ## 功能概览
 
@@ -44,7 +59,13 @@
 
 ## 快速开始
 
-### 服务端
+### 形态一：主控端内嵌服务端（最简单，无需电脑后端）
+
+1. 在另一台安卓手机上安装 **AW Console（主控端）**，打开后默认启动本机内嵌服务端。
+2. 被控端与主控端连同一 WiFi，在被控端输入主控端地址（如 `http://192.168.1.100:18080`）与连接密钥，或扫码接入。
+3. 在 Console 面板选择设备进行管控；按引导授予无障碍、悬浮窗等所需权限。
+
+### 形态二：独立 Python 后端（`server/`）
 
 ```bash
 cd server
@@ -82,9 +103,9 @@ gradlew.bat assembleDebug
 
 ### 配置连接
 
-1. 确保电脑与手机在同一局域网。
-2. 启动服务端。
-3. 在安卓端输入服务器地址（如 `http://192.168.1.100:8000`）与连接密钥，或扫码接入。
+1. 确保被控端与主控端（或独立后端）在同一局域网。
+2. 内嵌形态：启动 Console 即可，服务端监听本机 `18080`；独立后端：先启动 `server/` 服务端。
+3. 在安卓被控端输入服务端地址（内嵌 `http://<主控端 IPv4>:18080`，独立后端 `http://<后端 IPv4>:8000`）与连接密钥，或扫码接入。
 4. 连接后在面板选择设备进行控制；按引导授予无障碍、悬浮窗等所需权限。
 
 ## 安全说明
@@ -100,7 +121,7 @@ gradlew.bat assembleDebug
 
 ```
 aw-vw/
-├── server/                          # 服务端
+├── server/                          # 独立服务端（Python FastAPI）
 │   ├── app/
 │   │   ├── main.py                  # 主入口 + 面板/设备 WebSocket
 │   │   ├── auth.py                  # 会话 / 设备 Token / 密钥校验
@@ -121,7 +142,10 @@ aw-vw/
 │   │       ├── AndroidManifest.xml
 │   │       ├── java/org/aw/agent/
 │   │       └── res/                # 布局 / 图标 / 三语字符串 / XML 配置
-│   ├── controller/                 # AW Console 控制端（WebView 壳）
+│   ├── controller/                 # AW Console 主控端（WebView 壳 + 内嵌本地服务端）
+│   │   └── src/main/
+│   │       ├── java/org/aw/console/server/   # 内嵌本地服务端（HTTP 18080 / WS 18081，对齐 FastAPI 后端）
+│   │       └── assets/index.html            # 内嵌单文件面板
 │   ├── build.gradle
 │   └── gradle/wrapper/
 ├── README.md
@@ -133,7 +157,8 @@ aw-vw/
 
 ## 技术栈
 
-- **服务端**：Python 3.10+，FastAPI 0.104，Uvicorn 0.24，WebSockets，psutil，qrcode，Pillow，python-dotenv，python-multipart。
+- **独立服务端**：Python 3.10+，FastAPI 0.104，Uvicorn 0.24，WebSockets，psutil，qrcode，Pillow，python-dotenv，python-multipart。
+- **主控端内嵌服务端**：Kotlin，NanoHTTPD 2.3.1，阻塞式 WebSocket，本地 SQLite 持久化。
 - **前端**：原生 HTML / CSS / JavaScript（单文件面板）。
 - **客户端**：Kotlin，AndroidX（AppCompat / MaterialComponents），OkHttp WebSocket，ZXing 扫码。
 
@@ -143,4 +168,3 @@ aw-vw/
 - [CONTRIBUTING.md](CONTRIBUTING.md)：开发环境、分支策略与提交规范。
 - [SECURITY.md](SECURITY.md)：安全策略与漏洞报告渠道。
 - 许可：[MIT](LICENSE)。
-
