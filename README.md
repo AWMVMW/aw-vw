@@ -78,6 +78,7 @@ gradlew.bat assembleDebug
 
 - **连接密钥**：设备端与面板端必须使用相同密钥才能建立 WebSocket 连接。
 - 默认密钥：`AwAgent2026`（请通过 `.env` 修改）。
+- 面板默认账号：`admin` / `12345678`（可由环境变量 `PANEL_ADMIN_USER` / `PANEL_ADMIN_PASSWORD` 覆盖，首登请立即改密）。
 - 密钥 / Token 无效时 WebSocket 连接被拒绝（close code 4001）。
 - 面板使用会话登录 Token；设备使用独立 Token，凭据在界面默认掩码展示。
 - 生产 / 公网部署前请修改默认密钥，并限制 CORS 来源。
