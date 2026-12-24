@@ -1,7 +1,8 @@
 # 品牌与模块拆分规范（AW / VW）
 
 > 状态：**名称与前缀已定稿（2026-12-24）**；短名、包名、目录名、安装名均不带 M，字母 M（Management）只保留在正式全称里。
-> 已拍板：被控端 **AW Agent**、操控端 **AW Console**、服务端 **VW Server**；安卓包名前缀 `org.aw.*`；Web 台继续内嵌服务端静态目录，暂不拆 `vw-web`。
+> 已拍板：被控端 **AW Agent**、操控端 **AW Console**、独立服务端 **VW Server**；安卓包名前缀 `org.aw.*`；Web 台继续内嵌服务端静态目录，暂不拆 `vw-web`。
+> **内嵌服务端归属**：`client/controller` 内的 Kotlin 本地服务端（NanoHTTPD + 阻塞 WS，HTTP 18080 / WS 18081）是 AW Console 的内置模块，不单独起产品名；其鉴权、账号、设备 Token、命令投递与审计语义对齐 `server/` Python 后端。
 > 关联任务：#70 品牌与包名重塑、#124 多设备聚合（独立控制端）。
 
 ## 一、组件对照（现状 → 目标）
@@ -11,7 +12,7 @@
 | 现状路径 | 组件职责 | 目标目录（远期） | 目标标识 | 短名 | 全称（正式名） |
 | --- | --- | --- | --- | --- | --- |
 | `client/app/` | 安卓被控代理：屏幕采集、输入注入、文件传输、OTA、状态上报、保活 | `apps/aw-agent/` | applicationId `org.aw.agent` | AW Agent | Agent Workbench Management |
-| `client/controller/` | 安卓控制端（WebView 壳）：登录、设备墙、投屏遥控、命令下发 | `apps/aw-console/` | applicationId `org.aw.console` | AW Console | Access Workbench Management |
+| `client/controller/` | 安卓控制端（WebView 壳 + 内嵌本地服务端）：登录、设备墙、投屏遥控、命令下发，内嵌鉴权 / 账号 / 设备 Token / 审计 / WS | `apps/aw-console/` | applicationId `org.aw.console` | AW Console | Access Workbench Management |
 | `server/app/`（Python） | FastAPI 服务端：设备注册、会话、鉴权、WebSocket 事件、文件/OTA、审计 | `apps/vw-server/` | Python 包名远期 `vw_server` | VW Server | Virtual Workbench Management |
 | `server/app/static/` | 单文件 Web 控制台 | `apps/vw-web/`（可选） | — | VW Web | Virtual Workbench Web |
 
@@ -34,6 +35,7 @@
 | 安卓被控端 applicationId / namespace | `org.aw.agent` |
 | 安卓控制端 applicationId / namespace | `org.aw.console` |
 | Python 服务端包名（远期） | `vw_server`（本轮仍为 `app`） |
+| 内嵌服务端框架 / 端口 | Kotlin + NanoHTTPD 2.3.1，HTTP 18080 / WS 18081（归 AW Console，不独立命名） |
 | Docker 镜像（远期） | `vw/server` |
 | 服务名 / 进程名（远期） | `vw-server` |
 | 协议文档标题 | `AW Agent ↔ VW Server Protocol` |
@@ -52,8 +54,8 @@
 aw-vw/
 ├── apps/
 │   ├── aw-agent/        # 原 client/app，安卓被控端
-│   ├── aw-console/      # 原 client/controller，安卓控制端（可选）
-│   ├── vw-server/       # 原 server，FastAPI 主服务
+│   ├── aw-console/      # 原 client/controller，安卓控制端（含内嵌本地服务端）
+│   ├── vw-server/       # 原 server，独立 Python FastAPI 后端
 │   └── vw-web/         # 原 server/app/static，Web 台（暂可内嵌）
 ├── packages/
 │   ├── proto/           # AW ↔ VW 通信协议定义
@@ -113,7 +115,7 @@ aw-vw/
 
 ## 七、已拍板结论（2026-12-24）
 
-1. **名称定稿**：被控端 **AW Agent**、操控端 **AW Console**、服务端 **VW Server**；M 只留在全称，短名/包名/目录名不带 M。
+1. **名称定稿**：被控端 **AW Agent**、操控端 **AW Console**、独立服务端 **VW Server**；M 只留在全称，短名/包名/目录名不带 M。内嵌本地服务端随 AW Console 发布，不另立品牌。
 2. **本轮范围**：阶段 1（安卓包名/目录/标识）+ 阶段 4（文案品牌统一）；阶段 2 目录迁移、阶段 3 Python 包改名待后续单独进行。
 3. **包名前缀**：安卓使用 `org.aw.*`（`org.aw.agent` / `org.aw.console`）；Python 包名远期 `vw_server`。
 4. **Web 台**：继续内嵌在服务端静态目录，暂不拆独立 `vw-web`；未来需要独立部署时再分。
