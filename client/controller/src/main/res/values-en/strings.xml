@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AW Console</string>
+    <string name="tile_console">AW Console</string>
+    <string name="tile_server_running">Service running</string>
+    <string name="tile_server_stopped">Not running</string>
+    <string name="menu_refresh">Refresh page</string>
+    <string name="menu_server">Server address</string>
+    <string name="menu_clear">Clear sign-in &amp; cache</string>
+    <string name="menu_about">About AW Console</string>
+    <string name="server_title">Server address</string>
+    <string name="server_local">Local embedded server</string>
+    <string name="local_server_title">Local · embedded server</string>
+    <string name="info_remote_detail">Remote server</string>
+    <string name="server_add_other">Other address…</string>
+    <string name="server_scan">Scan to add server</string>
+    <string name="scan_prompt">Put the QR code with the server address inside the frame</string>
+    <string name="camera_permission_required">Camera permission is required for scanning</string>
+    <string name="scan_unrecognized">Could not recognize the server address</string>
+    <string name="server_hint">Leave empty to use the local embedded server; for a remote server enter 192.168.1.100:8000</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="edit_server">Edit address</string>
+    <string name="setup_title">Server address</string>
+    <string name="setup_desc">The local embedded server is used by default; no entry needed. To connect to a server on your computer, enter its LAN address, e.g. 192.168.1.100:8000.</string>
+    <string name="setup_action">Choose server address</string>
+    <string name="server_url_required">Enter the server address</string>
+    <string name="cannot_open_external">No app can open this link</string>
+    <string name="download_started">Download started; check the download folder when complete</string>
+    <string name="download_failed">Download failed, please try again later</string>
+    <string name="error_title">Cannot connect to server</string>
+    <string name="error_desc">Make sure the server is running, your phone and server are on the same network, and the address and port are correct.</string>
+    <string name="back_exit_again">Press back again to exit</string>
+    <string name="cleared">Sign-in state and cache cleared</string>
+
+    <!-- 下载记录 -->
+    <string name="menu_history">Download history</string>
+    <string name="history_empty">No download records yet</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_count">%1$d record(s)</string>
+    <string name="history_clear_confirm">Clear download history?</string>
+    <string name="history_clear_hint">Only clears the local record list; files already downloaded to the phone are kept.</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="no_app_for_file">No app on the phone can open this file type</string>
+
+    <!-- 关于页 -->
+    <string name="about_desc">Embeds a local server and console to connect and manage Android controlled devices</string>
+    <string name="about_check_update">Check for updates</string>
+    <string name="about_check_update_summary">Check the server for a new console version</string>
+    <string name="about_keepalive">Background keep-alive</string>
+    <string name="about_keepalive_summary">Add to the battery optimization whitelist to prevent the embedded service from being killed</string>
+    <string name="about_keepalive_on">Added to background whitelist</string>
+    <string name="about_feedback">Feedback</string>
+    <string name="about_feedback_summary">Copy device info or email feedback</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_summary">View the project source repository</string>
+    <string name="source_pending">Repository not configured</string>
+    <string name="cannot_open_link">Cannot open link: %1$s</string>
+    <string name="about_license">Open-source license</string>
+    <string name="about_license_summary">Third-party components are licensed under Apache License 2.0</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_privacy_summary">Data collection and local storage</string>
+    <string name="about_copy_info">Copy device info</string>
+    <string name="about_email">Send feedback email</string>
+    <string name="update_in_progress">Checking for updates…</string>
+    <string name="update_failed">Update check failed: %1$s</string>
+    <string name="update_latest">You are on the latest version</string>
+    <string name="update_current">Current version %1$s (%2$d)</string>
+    <string name="update_new_available">New version %1$s</string>
+    <string name="update_download_install">Download &amp; install</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading update package</string>
+    <string name="update_no_url">No update package download URL</string>
+    <string name="install_failed">Cannot open the installer; install from the system download list</string>
+    <string name="device_info_copied">Device info copied</string>
+    <string name="about_crash_log">View crash logs</string>
+    <string name="crash_log_empty">No crash records yet</string>
+    <string name="crash_log_copied">Crash log copied</string>
+    <string name="crash_log_cleared">Crash records cleared</string>
+    <string name="about_copy_crash">Copy crash log</string>
+    <string name="about_clear_crash">Clear crash records</string>
+
+    <!-- 壳层界面补充 -->
+    <string name="topbar_collapse_desc">Collapse / expand top bar</string>
+    <string name="file_chooser_title">Choose file</string>
+    <string name="unnamed_file">Untitled file</string>
+    <string name="feedback_chooser_title">Send feedback</string>
+    <string name="feedback_no_email_app">No email app found; device info copied, paste it manually in your feedback</string>
+    <string name="scan_close_description">Close scanner</string>
+    <string name="notify_channel_name">Local service</string>
+    <string name="notify_channel_desc">Notification for the embedded local control panel</string>
+    <string name="notify_running_text">Embedded local service running</string>
+
+    <!-- 下载记录状态与分类 -->
+    <string name="status_queued">Queued</string>
+    <string name="status_success">Download complete</string>
+    <string name="status_failed">Download failed</string>
+    <string name="status_paused">Paused, waiting for the system downloader to continue</string>
+    <string name="status_downloading">Downloading</string>
+    <string name="type_image">Image</string>
+    <string name="type_video">Video</string>
+    <string name="type_audio">Audio</string>
+    <string name="type_text">Text</string>
+    <string name="type_document">Document</string>
+    <string name="type_apk">Package</string>
+    <string name="type_archive">Archive</string>
+    <string name="type_file">File</string>
+
+    <!-- 设备信息与反馈 -->
+    <string name="diag_time">Time: %1$s</string>
+    <string name="diag_thread">Thread: %1$s</string>
+    <string name="diag_stack">---------- Stack trace ----------</string>
+    <string name="diag_app">App: %1$s (%2$d)</string>
+    <string name="diag_channel">Build channel: %1$s</string>
+    <string name="diag_build_time">Build time: %1$s</string>
+    <string name="diag_git">Git commit: %1$s</string>
+    <string name="diag_package">Package: %1$s</string>
+    <string name="diag_vendor">Vendor: %1$s</string>
+    <string name="diag_model">Model: %1$s (%2$s)</string>
+    <string name="diag_system">System: Android %1$s / API %2$d</string>
+    <string name="diag_server">Server: %1$s</string>
+    <string name="diag_generated">Generated: %1$s</string>
+    <string name="diag_body_intro">Describe the issue, steps to reproduce and when it occurred:</string>
+    <string name="diag_device_section">---------- Device info ----------</string>
+    <string name="diag_crash_section">---------- Recent crash record ----------</string>
+    <string name="feedback_subject">AW Console feedback %1$s</string>
+
+    <!-- 关于页长文本 -->
+    <string name="meta_package">Package: %1$s</string>
+    <string name="meta_channel">Build channel: %1$s</string>
+    <string name="meta_build_time">Build time: %1$s</string>
+    <string name="meta_git">Git commit: %1$s</string>
+    <string name="license_note">The original copyright and license terms of each project are subject to the release published in its repository.</string>
+
+    <!-- Diagnostics and feedback (same naming as the agent) -->
+    <string name="diagnostics">Diagnostics &amp; logs</string>
+    <string name="diagnostics_summary">Crash records and packaged run logs</string>
+    <string name="crash_records">Crash records</string>
+    <string name="export_logs">Export diagnostic ZIP</string>
+    <string name="feedback">Feedback</string>
+    <string name="feedback_summary">Copy device info or email with logs attached</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_summary">Permissions, server and local log boundaries</string>
+    <string name="license">Terms of Use</string>
+    <string name="third_party_license">Third-party licenses</string>
+    <string name="license_apache">Apache-2.0</string>
+    <string name="no_crash_records">No crash records</string>
+    <string name="crash_records_title">Crash records (latest %1$d)</string>
+    <string name="share_file">Share file</string>
+    <string name="share_crash_record">Share crash record</string>
+    <string name="packing_diagnostics">Packing diagnostics…</string>
+    <string name="export_failed">Export failed: %1$s</string>
+    <string name="feedback_copy_info">Copy device info</string>
+    <string name="feedback_email">Send email with ZIP attached</string>
+    <string name="preparing_log_attachment">Preparing log attachment…</string>
+    <string name="close">Close</string>
+    <string name="diag_zip_attached">Diagnostic logs are attached as a ZIP. If the attachment is missing, export the run logs from About - Export diagnostic ZIP and add it manually.</string>
+    <string name="diag_readme">This archive is exported by the AW Console app and contains local crash records, run logs and device info.\nIt does not include panel passwords, sign-in cookies, connection keys or pushed files.</string>
+    <string name="privacy_text">The console embeds a local server; it does not integrate third-party ads or analytics SDKs.\n\n1. Sign-in state: panel accounts, sign-in cookies and local settings are stored in the WebView data and private directory of this app; clearing cache removes them.\n2. Connection data: the server address you enter is kept locally only and used to open the console; the app does not report to other servers.\n3. Downloaded files: materials downloaded from the panel (CSV/ZIP etc.) are saved to the public download folder on this device; download records stay local.\n4. Feedback info: when emailing or copying device info, only model, system version, app version and server address are included; passwords, cookies and connection keys are not.\n5. Uninstalling the app removes locally saved addresses, sign-in state and download records.</string>
+
+    <!-- Language -->
+    <string name="language">Language</string>
+    <string name="lang_system">System default</string>
+    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_zh_tw">繁體中文</string>
+</resources>

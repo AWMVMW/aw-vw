@@ -44,9 +44,9 @@
             android:layout_height="36dp"
             android:gravity="center"
             android:text="✕"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/nav_inactive"
             android:textSize="17sp"
-            android:background="@drawable/bg_icon_button"
+            android:background="@drawable/bg_close_btn"
             android:contentDescription="@string/close" />
     </LinearLayout>
 

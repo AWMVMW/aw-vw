@@ -6,13 +6,32 @@
     android:orientation="vertical"
     android:fitsSystemWindows="true">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <FrameLayout
+        android:id="@+id/topBarFrame"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/controller_primary"
-        app:titleTextColor="@color/white"
-        app:popupTheme="@style/Theme.Material3.DayNight.NoActionBar" />
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:minHeight="0dp"
+            android:background="@color/controller_primary"
+            app:titleTextAppearance="@style/ToolbarTitle"
+            app:subtitleTextAppearance="@style/ToolbarSubtitle"
+            app:popupTheme="@style/Theme.Material3.DayNight.NoActionBar" />
+
+        <ImageView
+            android:id="@+id/collapseArrow"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="6dp"
+            android:contentDescription="@string/topbar_collapse_desc"
+            android:src="@drawable/ic_arrow_down" />
+    </FrameLayout>
 
     <ProgressBar
         android:id="@+id/progressBar"

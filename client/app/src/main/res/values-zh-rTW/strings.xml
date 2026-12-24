@@ -14,7 +14,11 @@
     <string name="server_url">伺服器地址</string>
     <string name="connection_key">連線金鑰</string>
     <string name="connection_key_hint">輸入面板上顯示的連線金鑰</string>
-    <string name="example_server">192.168.1.1:8000</string>
+    <string name="example_server">範例：192.168.1.1:8000</string>
+    <string name="discover_title">區域網發現</string>
+    <string name="discover_empty">未發現線上主控端，請確認手機與電腦或主控端連同一個 Wi-Fi，再點雷達按鈕重試。</string>
+    <string name="discover_pick_failed">所選服務位址無效，請重試。</string>
+    <string name="discover_picked">已選擇 %1$s:%2$d</string>
     <string name="clear_input">清空輸入</string>
     <string name="operator_avatar">控制者頭像</string>
     <string name="reconnect">重新連線</string>
@@ -23,7 +27,7 @@
     <string name="stop_screen">停止投屏</string>
     <string name="audio_stream">聲音回傳</string>
     <string name="stop_audio">停止聲音回傳</string>
-    <string name="control_hint">連線成功後，本手機做為被控端保持執行。請在同一網路的主控端或控制面板開啟。</string>
+    <string name="control_hint">本手機做為被控端保持背景執行。同一 Wi-Fi 下，主控端或電腦會透過 UDP 埠號 18090 自動廣播服務位址；點右上角雷達按鈕即可在列表中選擇，無需手動輸入。位址形如 192.168.1.1:8000（範例），面板上會顯示目前 IP 與埠號。</string>
     <string name="hint_connected">✅ 手機端已連線，保持本應用在背景執行即可。\n\n在同一網路的主控端或面板開啟：\n%1$s\n\n輸入相同連線金鑰後，在「遠端控制」頁面選擇功能。</string>
     <string name="hint_controlled">手機端是被控端，連線後這裡不會出現控制按鈕。\n\n控制操作請在主控端或控制面板進行：\n%1$s</string>
     <string name="invalid_qr">不是有效的 AW 被控端接入二維碼</string>
@@ -43,9 +47,14 @@
     <string name="theme_dark">深色</string>
     <string name="accent_color">主題色</string>
     <string name="accent_blue">藍色</string>
+    <string name="accent_cyan">青色</string>
     <string name="accent_purple">紫色</string>
     <string name="accent_green">綠色</string>
-    <string name="accent_orange">橙色</string>
+    <string name="bg_tint">背景著色</string>
+    <string name="tint_off">關閉</string>
+    <string name="tint_soft">淡雅</string>
+    <string name="tint_rich">稍濃</string>
+    <string name="audio_long_hint">聲音回傳：按 100ms 一塊把手機聲音推到面板；開過投屏則內錄手機聲音，否則錄麥克風。停止再點同一按鈕。</string>
     <string name="dynamic_color">動態配色（Material You）</string>
     <string name="dynamic_color_hint">Android 12+ 依系統桌布自動取色</string>
     <string name="dynamic_color_on">正在依系統桌布取色</string>

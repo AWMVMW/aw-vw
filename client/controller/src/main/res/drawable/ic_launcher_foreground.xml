@@ -1,26 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- 手机外框 -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M43,28 h22 a5,5 0 0 1 5,5 v42 a5,5 0 0 1 -5,5 h-22 a5,5 0 0 1 -5,-5 v-42 a5,5 0 0 1 5,-5 z" />
-    <!-- 屏幕 -->
-    <path
-        android:fillColor="#1565C0"
-        android:pathData="M44,37 h20 a2,2 0 0 1 2,2 v24 a2,2 0 0 1 -2,2 h-20 a2,2 0 0 1 -2,-2 v-24 a2,2 0 0 1 2,-2 z" />
-    <!-- 屏幕内容线条 -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M46,43 h16 a1.6,1.6 0 0 1 0,3.2 h-16 a1.6,1.6 0 0 1 0,-3.2 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M46,50 h11 a1.6,1.6 0 0 1 0,3.2 h-11 a1.6,1.6 0 0 1 0,-3.2 z" />
-    <!-- Home 键 -->
-    <path
-        android:fillColor="#1565C0"
-        android:pathData="M50,68.5 h8 a1.7,1.7 0 0 1 0,3.4 h-8 a1.7,1.7 0 0 1 0,-3.4 z" />
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- 前景整体缩放到自适应安全区，并保持与被控端一致的字母位置 -->
+    <group
+        android:scaleX="0.78"
+        android:scaleY="0.78"
+        android:translateX="56.3"
+        android:translateY="47.7">
+        <path
+            android:pathData="M78,329 C112,405 235,402 350,319 C398,284 423,236 397,191"
+            android:strokeWidth="10"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0"
+                    android:startY="0"
+                    android:endX="512"
+                    android:endY="0">
+                    <item android:offset="0" android:color="#1677F5" />
+                    <item android:offset="1" android:color="#36B9FF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M78,303 L217,168 L217,303"
+            android:strokeColor="#F7FAFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M260,168 L260,303 L321,245 L365,303 L445,168"
+            android:strokeColor="#F7FAFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M181,270 m-11.5,0 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0"
+            android:fillColor="#36B9FF" />
+        <path
+            android:pathData="M78,329 m-17,0 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0"
+            android:fillColor="#36B9FF" />
+    </group>
 </vector>

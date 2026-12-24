@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AW 主控端</string>
+    <string name="tile_console">AW 主控端</string>
+    <string name="tile_server_running">服務執行中</string>
+    <string name="tile_server_stopped">未執行</string>
+    <string name="menu_refresh">重新整理頁面</string>
+    <string name="menu_server">伺服器地址</string>
+    <string name="menu_clear">清除登入與快取</string>
+    <string name="menu_about">關於 AW 主控端</string>
+    <string name="server_title">伺服器地址</string>
+    <string name="server_local">本機內嵌伺服器</string>
+    <string name="local_server_title">本機 · 內嵌伺服器</string>
+    <string name="info_remote_detail">遠端伺服器</string>
+    <string name="server_add_other">其他地址…</string>
+    <string name="server_scan">掃碼新增伺服器</string>
+    <string name="scan_prompt">將含伺服器地址的二維碼放入框內</string>
+    <string name="camera_permission_required">需要相機權限才能掃碼</string>
+    <string name="scan_unrecognized">未能識別伺服器地址</string>
+    <string name="server_hint">留空即使用本機內嵌伺服器；遠端請填 192.168.1.100:8000</string>
+    <string name="ok">確定</string>
+    <string name="cancel">取消</string>
+    <string name="retry">重試</string>
+    <string name="edit_server">修改地址</string>
+    <string name="setup_title">伺服器地址</string>
+    <string name="setup_desc">預設使用本機內嵌伺服器，無需填寫；要連接電腦上的伺服器時，再填寫其區域網路地址，例如 192.168.1.100:8000。</string>
+    <string name="setup_action">選擇伺服器地址</string>
+    <string name="server_url_required">請輸入伺服器地址</string>
+    <string name="cannot_open_external">沒有可開啟此連結的應用</string>
+    <string name="download_started">已開始下載，完成後可在下載目錄查看</string>
+    <string name="download_failed">下載失敗，請稍後重試</string>
+    <string name="error_title">無法連線伺服器</string>
+    <string name="error_desc">請確認伺服器已啟動、手機與伺服器在同一網路，且地址和埠號正確。</string>
+    <string name="back_exit_again">再按一次返回退出</string>
+    <string name="cleared">已清除登入狀態與快取</string>
+
+    <!-- 下載記錄 -->
+    <string name="menu_history">下載記錄</string>
+    <string name="history_empty">暫無下載記錄</string>
+    <string name="history_clear">清空記錄</string>
+    <string name="history_count">共 %1$d 條記錄</string>
+    <string name="history_clear_confirm">清空下載記錄？</string>
+    <string name="history_clear_hint">只清除本機記錄列表，不會刪除已下載到手機裡的檔案。</string>
+    <string name="history_cleared">記錄已清空</string>
+    <string name="no_app_for_file">手機上沒有能開啟此類型檔案的應用</string>
+
+    <!-- 關於頁 -->
+    <string name="about_desc">內嵌本機伺服器與控制台，連線並管理安卓被控裝置</string>
+    <string name="about_check_update">檢查更新</string>
+    <string name="about_check_update_summary">從伺服器檢查主控端新版本</string>
+    <string name="about_keepalive">背景保活</string>
+    <string name="about_keepalive_summary">加入電池最佳化白名單，避免內嵌服務被系統清理</string>
+    <string name="about_keepalive_on">已加入背景白名單</string>
+    <string name="about_feedback">意見回饋</string>
+    <string name="about_feedback_summary">複製裝置資訊，或發送郵件回報問題</string>
+    <string name="about_source">開源地址</string>
+    <string name="about_source_summary">檢視本專案原始碼倉庫</string>
+    <string name="source_pending">倉庫連結待配置</string>
+    <string name="cannot_open_link">無法開啟連結：%1$s</string>
+    <string name="about_license">開源許可</string>
+    <string name="about_license_summary">第三方元件皆基於 Apache License 2.0</string>
+    <string name="about_privacy">隱私說明</string>
+    <string name="about_privacy_summary">資料收集與本機儲存說明</string>
+    <string name="about_copy_info">複製裝置資訊</string>
+    <string name="about_email">發送回饋郵件</string>
+    <string name="update_in_progress">正在檢查更新…</string>
+    <string name="update_failed">檢查更新失敗：%1$s</string>
+    <string name="update_latest">已是最新版本</string>
+    <string name="update_current">目前版本 %1$s (%2$d)</string>
+    <string name="update_new_available">發現新版本 %1$s</string>
+    <string name="update_download_install">下載並安裝</string>
+    <string name="update_later">稍後</string>
+    <string name="update_downloading">開始下載更新包</string>
+    <string name="update_no_url">更新包下載地址缺失</string>
+    <string name="install_failed">無法開啟安裝器，請到系統下載列表安裝</string>
+    <string name="device_info_copied">裝置資訊已複製</string>
+    <string name="about_crash_log">檢視崩潰記錄</string>
+    <string name="crash_log_empty">暫無崩潰記錄</string>
+    <string name="crash_log_copied">崩潰記錄已複製</string>
+    <string name="crash_log_cleared">崩潰記錄已清空</string>
+    <string name="about_copy_crash">複製崩潰記錄</string>
+    <string name="about_clear_crash">清空崩潰記錄</string>
+
+    <!-- 殼層介面補充 -->
+    <string name="topbar_collapse_desc">折疊/展開頂欄</string>
+    <string name="file_chooser_title">選擇檔案</string>
+    <string name="unnamed_file">未命名檔案</string>
+    <string name="feedback_chooser_title">發送問題回饋</string>
+    <string name="feedback_no_email_app">未找到郵件應用，裝置資訊已複製，可手動貼上回饋</string>
+    <string name="scan_close_description">關閉掃碼</string>
+    <string name="notify_channel_name">本機服務</string>
+    <string name="notify_channel_desc">內嵌本機控制面板執行通知</string>
+    <string name="notify_running_text">內嵌本機服務執行中</string>
+
+    <!-- 下載記錄狀態與分類 -->
+    <string name="status_queued">已加入下載</string>
+    <string name="status_success">下載完成</string>
+    <string name="status_failed">下載失敗</string>
+    <string name="status_paused">已暫停，等待系統下載器繼續</string>
+    <string name="status_downloading">下載中</string>
+    <string name="type_image">圖片</string>
+    <string name="type_video">影片</string>
+    <string name="type_audio">音訊</string>
+    <string name="type_text">文字</string>
+    <string name="type_document">文件</string>
+    <string name="type_apk">安裝包</string>
+    <string name="type_archive">壓縮包</string>
+    <string name="type_file">檔案</string>
+
+    <!-- 裝置資訊與回饋 -->
+    <string name="diag_time">時間：%1$s</string>
+    <string name="diag_thread">執行緒：%1$s</string>
+    <string name="diag_stack">---------- 異常堆疊 ----------</string>
+    <string name="diag_app">應用：%1$s (%2$d)</string>
+    <string name="diag_channel">建置管道：%1$s</string>
+    <string name="diag_build_time">建置時間：%1$s</string>
+    <string name="diag_git">Git 提交：%1$s</string>
+    <string name="diag_package">套件：%1$s</string>
+    <string name="diag_vendor">廠商：%1$s</string>
+    <string name="diag_model">型號：%1$s (%2$s)</string>
+    <string name="diag_system">系統：Android %1$s / API %2$d</string>
+    <string name="diag_server">伺服器：%1$s</string>
+    <string name="diag_generated">產生時間：%1$s</string>
+    <string name="diag_body_intro">請描述遇到的問題、重現步驟和發生時間：</string>
+    <string name="diag_device_section">---------- 裝置資訊 ----------</string>
+    <string name="diag_crash_section">---------- 最近崩潰記錄 ----------</string>
+    <string name="feedback_subject">AW 主控端 App 問題回饋 %1$s</string>
+
+    <!-- 關於頁長文本 -->
+    <string name="meta_package">套件：%1$s</string>
+    <string name="meta_channel">建置管道：%1$s</string>
+    <string name="meta_build_time">建置時間：%1$s</string>
+    <string name="meta_git">Git 提交：%1$s</string>
+    <string name="license_note">各項目原始版權與許可條款以對應倉庫發布版本為準。</string>
+
+    <!-- 診斷與回饋（與被控端同一套命名規範） -->
+    <string name="diagnostics">診斷與日誌</string>
+    <string name="diagnostics_summary">崩潰記錄、執行日誌打包匯出</string>
+    <string name="crash_records">崩潰記錄</string>
+    <string name="export_logs">匯出執行日誌 ZIP</string>
+    <string name="feedback">問題回饋</string>
+    <string name="feedback_summary">複製裝置資訊，或附日誌寄送郵件</string>
+    <string name="privacy_policy">隱私政策</string>
+    <string name="privacy_summary">說明權限、伺服器和本機日誌邊界</string>
+    <string name="license">使用協議</string>
+    <string name="third_party_license">第三方許可</string>
+    <string name="license_apache">Apache-2.0</string>
+    <string name="no_crash_records">暫無崩潰記錄</string>
+    <string name="crash_records_title">崩潰記錄（最近 %1$d 條）</string>
+    <string name="share_file">分享檔案</string>
+    <string name="share_crash_record">分享崩潰記錄</string>
+    <string name="packing_diagnostics">正在打包診斷資訊…</string>
+    <string name="export_failed">匯出失敗：%1$s</string>
+    <string name="feedback_copy_info">複製裝置資訊</string>
+    <string name="feedback_email">傳送郵件（自動附上 ZIP）</string>
+    <string name="preparing_log_attachment">正在準備日誌附件…</string>
+    <string name="close">關閉</string>
+    <string name="diag_zip_attached">診斷日誌已作為 ZIP 附件加入；若附件未帶上，請在「關於 - 匯出執行日誌」後手動新增。</string>
+    <string name="diag_readme">此壓縮包由 AW 主控端 App 匯出，包含本機崩潰記錄、應用執行日誌和裝置資訊。\n不包含面板密碼、登入 Cookie、連線金鑰或推送檔案。</string>
+    <string name="privacy_text">主控端在本機內嵌了伺服器控制台，本身不接入第三方廣告或統計 SDK。\n\n1. 登入狀態：面板帳號、登入 Cookie 和本機設定保存在本機 WebView 資料與應用私有目錄，清除快取會一併移除。\n2. 連線資料：你填寫的伺服器地址僅保存在本機，用於開啟對應控制台；應用不會主動向其他伺服器上報。\n3. 下載檔案：從面板下載的資料（CSV/ZIP 等）保存在本機公共下載目錄；下載記錄僅存在本機。\n4. 回饋資訊：發送郵件或複製裝置資訊時，只包含型號、系統版本、應用版本和伺服器地址，不包含密碼、Cookie 或連線金鑰。\n5. 解除安裝應用會刪除本機儲存的地址、登入狀態與下載記錄。</string>
+
+    <!-- 語言 -->
+    <string name="language">語言</string>
+    <string name="lang_system">跟隨系統</string>
+    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_zh_tw">繁體中文</string>
+</resources>

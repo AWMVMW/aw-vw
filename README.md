@@ -1,6 +1,6 @@
-# AW / VW 远程工作区
+# AW 远程工作区
 
-一个自托管的远程工作区：**VW Server（FastAPI 服务端）+ AW Agent（Kotlin 安卓被控端）+ AW Console（安卓控制端）+ Web 控制面板**，通过局域网 WebSocket 互联，可从网页面板远程管控已接入的安卓设备。
+一个自托管的远程工作区：**VW Server（FastAPI 服务端，含 Web 控制面板）+ AW Agent（Kotlin 安卓被控端）+ AW Console（安卓主控端）**，通过局域网 WebSocket 互联，可从网页面板远程管控已接入的安卓设备。
 
 > 功能全貌与版本演进见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -18,7 +18,7 @@
 
 ## 功能概览
 
-- **设备接入**：连接密钥、设备独立 Token、扫码接入、在线设备概览、断线重连。
+- **设备接入**：连接密钥、设备独立 Token、扫码接入、局域网自动发现（UDP Beacon）、在线设备概览、断线重连。
 - **远程控制与投屏**：回控手势、文字输入、剪贴板读写、投屏画面、声音回传、系统快捷动作。
 - **系统控制与查询**：音量 / 亮度 / 铃声、闪光灯、震动、定位、电量 / 存储 / 网络 / 设备信息 / 已装应用。
 - **文件与媒体推送**：音频播放与列表管理、图片、视频 / 文档 / 压缩包、网络链接、下载历史与去重。
@@ -91,8 +91,8 @@ aw-vw/
 │   ├── app/
 │   │   ├── main.py                  # 主入口 + 面板/设备 WebSocket
 │   │   ├── auth.py                  # 会话 / 设备 Token / 密钥校验
+│   │   ├── discover.py               # UDP 广播 Beacon 局域网发现
 │   │   ├── storage.py               # SQLite 审计与命令记录
-│   │   ├── mailer.py                # 邮件通知（可选）
 │   │   ├── apkmeta.py               # APK 版本号解析
 │   │   ├── upload_dedupe.py         # 上传去重
 │   │   ├── routers/                 # devices / commands / audio / files / images / status / ops

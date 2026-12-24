@@ -2,6 +2,7 @@ package org.aw.console
 
 import android.content.Context
 import org.json.JSONArray
+import org.aw.console.R
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -22,6 +23,8 @@ object DownloadHistory {
     const val STATUS_QUEUED = "已加入下载"
     const val STATUS_SUCCESS = "下载完成"
     const val STATUS_FAILED = "下载失败"
+    private const val STATUS_PAUSED = "已暂停，等待系统下载器继续"
+    private const val STATUS_DOWNLOADING = "下载中"
 
     fun add(
         context: Context,
@@ -105,12 +108,12 @@ object DownloadHistory {
                             changed = true
                         }
                         android.app.DownloadManager.STATUS_PAUSED -> {
-                            item.put("status", "已暂停，等待系统下载器继续")
+                            item.put("status", STATUS_PAUSED)
                             changed = true
                         }
                         android.app.DownloadManager.STATUS_PENDING,
                         android.app.DownloadManager.STATUS_RUNNING -> {
-                            item.put("status", "下载中")
+                            item.put("status", STATUS_DOWNLOADING)
                             changed = true
                         }
                     }
@@ -143,15 +146,24 @@ object DownloadHistory {
     fun formatTime(timeMs: Long): String =
         SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date(timeMs))
 
-    fun typeLabel(type: String): String = when (type.lowercase(Locale.getDefault())) {
-        "image" -> "图片"
-        "video" -> "视频"
-        "audio" -> "音频"
-        "text" -> "文本"
-        "document" -> "文档"
-        "apk" -> "安装包"
-        "archive" -> "压缩包"
-        else -> "文件"
+    fun typeLabel(context: Context, type: String): String = when (type.lowercase(Locale.getDefault())) {
+        "image" -> context.getString(R.string.type_image)
+        "video" -> context.getString(R.string.type_video)
+        "audio" -> context.getString(R.string.type_audio)
+        "text" -> context.getString(R.string.type_text)
+        "document" -> context.getString(R.string.type_document)
+        "apk" -> context.getString(R.string.type_apk)
+        "archive" -> context.getString(R.string.type_archive)
+        else -> context.getString(R.string.type_file)
+    }
+
+    fun statusLabel(context: Context, raw: String): String = when (raw) {
+        STATUS_QUEUED -> context.getString(R.string.status_queued)
+        STATUS_SUCCESS -> context.getString(R.string.status_success)
+        STATUS_FAILED -> context.getString(R.string.status_failed)
+        STATUS_PAUSED -> context.getString(R.string.status_paused)
+        STATUS_DOWNLOADING -> context.getString(R.string.status_downloading)
+        else -> raw
     }
 
     fun formatFileSize(bytes: Long): String = when {

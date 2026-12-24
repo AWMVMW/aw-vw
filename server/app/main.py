@@ -9,6 +9,7 @@ import io
 import os
 import re
 import socket
+import threading
 import time
 import zipfile
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, UploadFile, File, HTTPException, Query, Response
@@ -25,7 +26,7 @@ from dotenv import load_dotenv
 
 # 导入路由
 from app.routers import devices, commands, audio, images, files, status, ops
-from app import auth, mailer, storage
+from app import auth, storage, discover
 
 # 初始化账号/设备 Token 表（幂等）
 auth.init_db()
@@ -236,7 +237,7 @@ async def heartbeat_monitor():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
-    print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] VW 服务端启动")
+    print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] VW Server 启动")
     print(f"控制面板地址: http://localhost:{SERVER_PORT}")
     print(f"WebSocket 地址: ws://localhost:{SERVER_PORT}/ws/device")
     print(f"连接密钥: {CONNECT_KEY[:4]}**** (修改请编辑 .env)")
@@ -250,7 +251,19 @@ async def lifespan(app: FastAPI):
     storage.add_event("server_start", detail={"port": SERVER_PORT})
     monitor_task = asyncio.create_task(delivery_monitor())
     heartbeat_task = asyncio.create_task(heartbeat_monitor())
+
+    # 局域网 UDP 广播 Beacon，供被控端自动发现本机服务
+    stop_discover = threading.Event()
+    discover_thread = threading.Thread(
+        target=discover.broadcast_loop,
+        args=(SERVER_PORT, SERVER_PORT, stop_discover),
+        daemon=True,
+    )
+    discover_thread.start()
+
     yield
+    stop_discover.set()
+    discover_thread.join(timeout=2)
     monitor_task.cancel()
     heartbeat_task.cancel()
     for task in (monitor_task, heartbeat_task):
@@ -279,7 +292,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="VW Server",
-    description="VW 服务端：安卓设备远程控制面板",
+    description="VW Server：安卓设备远程控制面板",
     version="1.1.0",
     lifespan=lifespan
 )
@@ -880,54 +893,6 @@ async def api_account_username(body: UsernameBody):
     return {"ok": True, "username": result, "message": "账号已修改，会话保持在线"}
 
 
-@app.post("/api/account/mail")
-async def api_account_mail(token: str = Query(default=""), kind: str = Query(default="profile")):
-    """把账号资料 / 最近操作摘要发到已保存的邮箱（需要先配 SMTP）。"""
-    username = auth.verify_session(token)
-    if username is None:
-        raise HTTPException(status_code=401, detail="请先登录")
-    profile = auth.get_profile(username) or {}
-    to_addr = (profile.get("email") or "").strip()
-    if not to_addr:
-        raise HTTPException(status_code=400, detail="请先在「我的账号」里填写并保存邮箱")
-    if not mailer.is_configured():
-        raise HTTPException(status_code=400, detail=mailer.send_mail(to_addr, "test", "test")[1])
-
-    if kind == "summary":
-        events = storage.list_events(limit=30) or []
-        lines = []
-        for e in events:
-            lines.append(
-                f"- [{e.get('timestamp','')}] {e.get('type','')} "
-                f"设备={e.get('device_id') or '-'} {e.get('detail') or ''}"
-            )
-        body = "最近操作摘要：\n" + ("\n".join(lines) if lines else "（暂无记录）")
-        subject = "VW 服务端 · 最近操作摘要"
-    elif kind == "backup":
-        devices = list(active_connections.keys())
-        body = (
-            f"账号：{profile.get('username')}\n"
-            f"显示名：{profile.get('display_name')}\n"
-            f"邮箱：{to_addr}\n"
-            f"创建时间：{profile.get('created_at')}\n"
-            f"当前在线设备：{', '.join(devices) if devices else '无'}\n"
-            f"数据存放：服务端本地数据库（不上传云端）\n"
-        )
-        subject = "VW 服务端 · 账号资料备份"
-    else:
-        body = (
-            f"这是一封测试邮件。\n账号：{profile.get('username')}\n"
-            f"显示名：{profile.get('display_name')}\n"
-            f"设备端会以「{profile.get('display_name')}」标识操作者。\n"
-        )
-        subject = "VW 服务端 · 邮件测试"
-
-    ok, msg = mailer.send_mail(to_addr, subject, body)
-    if not ok:
-        raise HTTPException(status_code=400, detail=msg)
-    storage.add_event("account_mail_sent", detail={"to": to_addr, "kind": kind}, level="info")
-    return {"ok": True, "message": f"已发送到 {to_addr}"}
-
 
 @app.get("/api/account/export")
 async def api_account_export(token: str = Query(default=""), kind: str = Query(default="zip")):
@@ -1000,7 +965,7 @@ async def api_account_export(token: str = Query(default=""), kind: str = Query(d
         ])
 
     readme = (
-        "VW 服务端 · 本地导出包\r\n"
+        "VW Server · 本地导出包\r\n"
         f"导出时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\r\n"
         f"账号：{profile.get('username') or username}\r\n\r\n"
         "包含文件：\r\n"
@@ -1037,13 +1002,6 @@ def _attachment(filename: str) -> str:
     from urllib.parse import quote
 
     return f"attachment; filename=export.csv; filename*=UTF-8''{quote(filename)}"
-
-
-@app.get("/api/account/mail/status")
-async def api_account_mail_status(token: str = Query(default="")):
-    if auth.verify_session(token) is None:
-        raise HTTPException(status_code=401, detail="请先登录")
-    return {"configured": mailer.is_configured()}
 
 
 @app.get("/api/commands")

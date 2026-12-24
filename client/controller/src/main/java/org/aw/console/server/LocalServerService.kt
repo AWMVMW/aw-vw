@@ -60,9 +60,9 @@ class LocalServerService : Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL_ID, "本地服务", NotificationManager.IMPORTANCE_LOW
+                CHANNEL_ID, getString(R.string.notify_channel_name), NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "内嵌本地控制面板运行通知"
+                description = getString(R.string.notify_channel_desc)
                 setShowBadge(false)
             }
             (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
@@ -72,8 +72,8 @@ class LocalServerService : Service() {
 
     private fun buildNotification(): Notification =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("AW 主控端")
-            .setContentText("内嵌本地服务运行中")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.notify_running_text))
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

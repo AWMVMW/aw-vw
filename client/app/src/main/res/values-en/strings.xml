@@ -14,7 +14,11 @@
     <string name="server_url">Server URL</string>
     <string name="connection_key">Connection key</string>
     <string name="connection_key_hint">Enter the connection key from the panel</string>
-    <string name="example_server">192.168.1.1:8000</string>
+    <string name="example_server">e.g. 192.168.1.1:8000</string>
+    <string name="discover_title">Discover on LAN</string>
+    <string name="discover_empty">No console found. Make sure this phone and the PC or console are on the same Wi-Fi, then tap the radar button to retry.</string>
+    <string name="discover_pick_failed">The selected address is invalid. Please try again.</string>
+    <string name="discover_picked">Selected %1$s:%2$d</string>
     <string name="clear_input">Clear input</string>
     <string name="operator_avatar">Controller avatar</string>
     <string name="reconnect">Reconnect</string>
@@ -23,7 +27,7 @@
     <string name="stop_screen">Stop mirroring</string>
     <string name="audio_stream">Audio stream</string>
     <string name="stop_audio">Stop audio stream</string>
-    <string name="control_hint">After connecting, this phone stays online as the controlled device. Open the panel from the console app on the same network.</string>
+    <string name="control_hint">This phone stays online as the controlled device. On the same Wi-Fi, the console or PC broadcasts its service address over UDP port 18090; tap the radar button at the top right to pick it from a list, no manual entry needed. Address looks like 192.168.1.1:8000 (example); the panel shows the current IP and port.</string>
     <string name="hint_connected">✅ This phone is connected. Keep this app running in the background.\n\nOpen the panel on the same network:\n%1$s\n\nEnter the same connection key, then choose a feature on the Remote Control page.</string>
     <string name="hint_controlled">This phone is the controlled device; control buttons do not appear here after connecting.\n\nUse the panel from the console app:\n%1$s</string>
     <string name="invalid_qr">Not a valid enrollment QR code</string>
@@ -43,9 +47,14 @@
     <string name="theme_dark">Dark</string>
     <string name="accent_color">Accent color</string>
     <string name="accent_blue">Blue</string>
+    <string name="accent_cyan">Cyan</string>
     <string name="accent_purple">Purple</string>
     <string name="accent_green">Green</string>
-    <string name="accent_orange">Orange</string>
+    <string name="bg_tint">Background tint</string>
+    <string name="tint_off">Off</string>
+    <string name="tint_soft">Soft</string>
+    <string name="tint_rich">Rich</string>
+    <string name="audio_long_hint">Audio stream: pushes phone audio to the panel in 100ms chunks; internal audio after a screen cast, otherwise microphone. Tap the same button to stop.</string>
     <string name="dynamic_color">Dynamic color (Material You)</string>
     <string name="dynamic_color_hint">Android 12+ picks colors from your wallpaper</string>
     <string name="dynamic_color_on">Picking colors from wallpaper</string>

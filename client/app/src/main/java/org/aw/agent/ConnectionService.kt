@@ -139,12 +139,14 @@ class ConnectionService : Service() {
                 userDisconnected = false
                 val newUrl = intent.getStringExtra(EXTRA_SERVER_URL) ?: serverUrl
                 val newKey = intent.getStringExtra(EXTRA_CONNECT_KEY) ?: connectKey
+                // 仅当 intent 显式携带 WS 独立端口时才覆盖；未携带（自动重连/磁贴等路径）保留已从配置加载的 wsPort，
+                // 否则成员端口被置空，WS 会回退复用 HTTP 端口导致握手 404。
                 val newWsPort = intent.getIntExtra(EXTRA_WS_PORT, -1).takeIf { it in 1..65535 }
                 val force = intent.getBooleanExtra(EXTRA_FORCE_RECONNECT, false)
 
                 serverUrl = newUrl
                 connectKey = newKey
-                wsPort = newWsPort
+                if (newWsPort != null) wsPort = newWsPort
                 if (newUrl.isBlank() || newKey.isBlank()) {
                     Log.d(TAG, "缺少服务器地址或密钥，不发起连接")
                     stopSelf()
@@ -231,6 +233,7 @@ class ConnectionService : Service() {
         }
         serverUrl = savedUrl
         connectKey = prefs.getString("connect_key", connectKey) ?: connectKey
+        wsPort = prefs.getString("ws_port", "")?.toIntOrNull()?.takeIf { it in 1..65535 }
     }
 
     private fun autoReconnectEnabled(): Boolean =
@@ -453,6 +456,12 @@ class ConnectionService : Service() {
                     connecting = false
                     Log.d(TAG, "WebSocket closed: $code - $reason")
                     Diagnostics.log(this@ConnectionService, "WS", "连接关闭 code=$code reason=$reason")
+                    // 鉴权类关闭：旧令牌已失效，清除缓存以便重连时重新注册
+                    if (code == 401 || code == 403 || code == 4001 || code == 4401 || code == 4403) {
+                        getSharedPreferences("config", MODE_PRIVATE).edit()
+                            .remove("device_token").apply()
+                        Log.w(TAG, "连接被鉴权关闭，清除设备令牌待重连注册")
+                    }
                     isConnected = false
                     updateNotificationStatus("已断开")
                     scheduleReconnect()
@@ -770,12 +779,7 @@ class ConnectionService : Service() {
                     }
                 }
                 
-                "screenshot" -> {
-                    // 截屏需要 MediaProjection 权限，普通应用无法实现
-                    result.put("success", false)
-                    result.put("message", "截屏需要用户手动授权屏幕录制权限（Android 系统限制），此功能需要设备管理员或 ADB 权限")
-                    result.put("limited", true)
-                }
+                "screenshot" -> return captureScreenshotOnce()
                 
                 "toggle_wifi" -> {
                     val wifi = applicationContext.getSystemService(WIFI_SERVICE) as android.net.wifi.WifiManager
@@ -3375,36 +3379,120 @@ class ConnectionService : Service() {
         sendToServer(msg.toString())
     }
 
-    private fun requestScreenPermissionByNotification() {
-        try {
-            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            val channelId = "aw_messages_high"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                nm.createNotificationChannel(
-                    NotificationChannel(channelId, "远程消息", NotificationManager.IMPORTANCE_HIGH)
-                )
-            }
-            val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(MainActivity.EXTRA_REQUEST_SCREEN, true)
-            }
-            val pending = PendingIntent.getActivity(
-                this,
-                7101,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            val notification = LegacyCompat.notificationBuilder(this, channelId)
-                .setContentTitle("面板请求查看画面")
-                .setContentText("点这里允许录屏，画面才会推到控制面板")
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
-                .setContentIntent(pending)
-                .setAutoCancel(true)
-                .build()
-            nm.notify(7101, notification)
-        } catch (e: Exception) {
-            Log.w(TAG, "投屏提醒通知发送失败: ${e.message}")
+    /**
+     * 复用投屏授权拿到的 MediaProjection 抓一帧 JPEG。
+     * 投影只在投屏会话授权期间有效；未授权时返回引导，提示先开投屏允许录屏。
+     * 抓完只释放临时 VirtualDisplay / ImageReader，不停止投影本身。
+     */
+    private fun captureScreenshotOnce(): JSONObject {
+        val out = JSONObject()
+        val projection = captureProjection
+        if (projection == null) {
+            out.put("success", false)
+            out.put("limited", true)
+            out.put("message", "还没有录屏授权：请先点「请求投屏」并在手机上允许屏幕录制，授权后即可截屏")
+            return out
         }
+
+        val metrics = realScreenMetrics()
+        val srcW = metrics.widthPixels.coerceAtLeast(1)
+        val srcH = metrics.heightPixels.coerceAtLeast(1)
+        val maxW = 720
+        val scale = if (srcW > maxW) maxW.toFloat() / srcW else 1f
+        val targetW = (srcW * scale).toInt().coerceAtLeast(1)
+        val targetH = (srcH * scale).toInt().coerceAtLeast(1)
+
+        var reader: android.media.ImageReader? = null
+        var display: android.hardware.display.VirtualDisplay? = null
+        val worker = android.os.HandlerThread("aw-screenshot").also { it.start() }
+        val handler = android.os.Handler(worker.looper)
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var frameJpeg: ByteArray? = null
+
+        try {
+            reader = android.media.ImageReader.newInstance(
+                targetW, targetH, android.graphics.PixelFormat.RGBA_8888, 2
+            )
+            reader.setOnImageAvailableListener({ r ->
+                try {
+                    val image = r.acquireLatestImage() ?: return@setOnImageAvailableListener
+                    val jpeg = imageToJpegByteArray(image, targetW, targetH)
+                    image.close()
+                    if (jpeg != null) {
+                        frameJpeg = jpeg
+                        latch.countDown()
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "截屏取帧失败: ${e.message}")
+                    latch.countDown()
+                }
+            }, handler)
+
+            display = projection.createVirtualDisplay(
+                "aw-agent-shot",
+                targetW, targetH, metrics.densityDpi,
+                android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                reader.surface, null, handler
+            )
+
+            val ok = latch.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            val jpeg = frameJpeg
+            if (!ok || jpeg == null) {
+                out.put("success", false)
+                out.put("message", "截屏超时，未取到画面，请重试或先确认投屏画面正常")
+                return out
+            }
+            out.put("success", true)
+            out.put("data", android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP))
+            out.put("width", targetW)
+            out.put("height", targetH)
+            out.put("message", "已截屏")
+        } catch (e: Exception) {
+            Log.e(TAG, "截屏失败", e)
+            out.put("success", false)
+            out.put("message", "截屏失败：${e.message ?: e.javaClass.simpleName}")
+        } finally {
+            runCatching { display?.release() }
+            runCatching { reader?.close() }
+            runCatching { worker.quitSafely() }
+        }
+        return out
+    }
+
+    private fun imageToJpegByteArray(image: android.media.Image, width: Int, height: Int): ByteArray? {
+        val plane = image.planes.firstOrNull() ?: return null
+        val buffer = plane.buffer
+        val pixelStride = plane.pixelStride
+        val rowStride = plane.rowStride
+        val rowPadded = rowStride / pixelStride
+        val bmpWidth = minOf(width, rowPadded)
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            rowPadded, height, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        buffer.rewind()
+        bitmap.copyPixelsFromBuffer(buffer)
+        val cropped = if (rowPadded != width) {
+            android.graphics.Bitmap.createBitmap(bitmap, 0, 0, bmpWidth, height).also { bitmap.recycle() }
+        } else {
+            bitmap
+        }
+        val bos = java.io.ByteArrayOutputStream()
+        cropped.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, bos)
+        cropped.recycle()
+        return bos.toByteArray()
+    }
+
+    private fun requestScreenPermissionByNotification() {
+        val target = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_REQUEST_SCREEN, true)
+        }
+        // 优先后台直接拉起授权页（无障碍会自动点掉确认框）；后台拉起被系统拦截时再退到通知兜底。
+        launchActivityResilient(
+            target,
+            "面板请求查看画面",
+            "点这里允许录屏，画面才会推到控制面板"
+        )
     }
 
     // ==================== 工具方法 ====================

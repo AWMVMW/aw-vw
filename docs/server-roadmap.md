@@ -21,7 +21,7 @@
 | `app/routers/ops.py` | 接入二维码、审计、历史设备聚合、OTA 检查/下载/上传 |
 | `app/routers/audio.py / images.py / files.py` | 音频 / 图片 / 文件上传、列表、推送素材 |
 | `app/static/index.html` | 单文件网页面板 |
-| `app/apkmeta.py / upload_dedupe.py / mailer.py` | APK 版本读取、上传去重、可选 SMTP |
+| `app/apkmeta.py / upload_dedupe.py` | APK 版本读取、上传去重 |
 
 ## 二、已具备能力（代码已实现）
 
@@ -49,9 +49,9 @@
 
 ### 2.5 其他
 - 服务端即时状态：`/api/status` 返回在线数、CPU、内存、磁盘（psutil）。
-- 可选邮件：资料/测试/操作摘要邮件，SMTP 未配则不发。
 - 导出：账号资料、审计、命令记录 CSV / ZIP 本地下载（带 BOM）。
-- 配置：`.env`（`CONNECT_KEY`、`SERVER_PORT`、`PANEL_SESSION_HOURS`、管理员账号密码、SMTP 可选）。
+- 反馈邮件由 App 端调起系统邮件应用发送（收件人内置），服务端不做 SMTP 发信。
+- 配置：`.env`（`CONNECT_KEY`、`SERVER_PORT`、`PANEL_SESSION_HOURS`、管理员账号密码）。
 
 ## 三、已确认缺口（对照代码核对）
 

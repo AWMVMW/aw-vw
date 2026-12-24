@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VW Server 控制面板</title>
+    <title>AW 主控端控制台</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root, [data-theme="dark"] {
             color-scheme: dark;
-            --bg: #0f172a; --surface: #1e293b; --surface2: #334155; --bg-tertiary: #020617;
+            --bg: color-mix(in srgb, var(--primary) var(--tint), #0f172a);
+            --surface: color-mix(in srgb, var(--primary) var(--tint), #1e293b);
+            --surface2: color-mix(in srgb, var(--primary) var(--tint), #334155);
+            --bg-tertiary: color-mix(in srgb, var(--primary) var(--tint), #020617);
             --primary: #3b82f6; --primary-hover: #2563eb;
             --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
             --text: #f1f5f9; --text-primary: #f8fafc; --text-secondary: #94a3b8;
@@ -16,7 +19,10 @@
         }
         [data-theme="light"] {
             color-scheme: light;
-            --bg: #f1f5f9; --surface: #ffffff; --surface2: #e2e8f0; --bg-tertiary: #e2e8f0;
+            --bg: color-mix(in srgb, var(--primary) var(--tint), #f1f5f9);
+            --surface: color-mix(in srgb, var(--primary) var(--tint), #ffffff);
+            --surface2: color-mix(in srgb, var(--primary) var(--tint), #e2e8f0);
+            --bg-tertiary: color-mix(in srgb, var(--primary) var(--tint), #e2e8f0);
             --primary: #2563eb; --primary-hover: #1d4ed8;
             --success: #16a34a; --warning: #d97706; --danger: #dc2626;
             --text: #0f172a; --text-primary: #020617; --text-secondary: #475569;
@@ -25,7 +31,10 @@
         @media (prefers-color-scheme: light) {
             :root[data-theme="system"] {
                 color-scheme: light;
-                --bg: #f1f5f9; --surface: #ffffff; --surface2: #e2e8f0; --bg-tertiary: #e2e8f0;
+                --bg: color-mix(in srgb, var(--primary) var(--tint), #f1f5f9);
+                --surface: color-mix(in srgb, var(--primary) var(--tint), #ffffff);
+                --surface2: color-mix(in srgb, var(--primary) var(--tint), #e2e8f0);
+                --bg-tertiary: color-mix(in srgb, var(--primary) var(--tint), #e2e8f0);
                 --primary: #2563eb; --primary-hover: #1d4ed8;
                 --success: #16a34a; --warning: #d97706; --danger: #dc2626;
                 --text: #0f172a; --text-primary: #020617; --text-secondary: #475569;
@@ -35,25 +44,37 @@
         @media (prefers-color-scheme: dark) {
             :root[data-theme="system"] {
                 color-scheme: dark;
-                --bg: #0f172a; --surface: #1e293b; --surface2: #334155; --bg-tertiary: #020617;
+                --bg: color-mix(in srgb, var(--primary) var(--tint), #0f172a);
+                --surface: color-mix(in srgb, var(--primary) var(--tint), #1e293b);
+                --surface2: color-mix(in srgb, var(--primary) var(--tint), #334155);
+                --bg-tertiary: color-mix(in srgb, var(--primary) var(--tint), #020617);
                 --primary: #3b82f6; --primary-hover: #2563eb;
                 --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
                 --text: #f1f5f9; --text-primary: #f8fafc; --text-secondary: #94a3b8;
                 --border: #475569;
             }
         }
-        [data-accent="auto"] { --primary: AccentColor; --primary-hover: AccentColor; }
-        [data-accent="blue"] { --primary: #3b82f6; --primary-hover: #2563eb; }
-        [data-accent="cyan"] { --primary: #06b6d4; --primary-hover: #0891b2; }
-        [data-accent="purple"] { --primary: #8b5cf6; --primary-hover: #7c3aed; }
-        [data-accent="green"] { --primary: #22c55e; --primary-hover: #16a34a; }
+        :root[data-accent="auto"][data-theme="dark"] { --primary: #3b82f6; --primary-hover: #2563eb; }
+        :root[data-accent="auto"][data-theme="light"] { --primary: #2563eb; --primary-hover: #1d4ed8; }
+        :root[data-accent="auto"][data-theme="system"] { --primary: #3b82f6; --primary-hover: #2563eb; }
+        :root[data-accent="blue"] { --primary: #3b82f6; --primary-hover: #2563eb; }
+        :root[data-accent="cyan"] { --primary: #06b6d4; --primary-hover: #0891b2; }
+        :root[data-accent="purple"] { --primary: #8b5cf6; --primary-hover: #7c3aed; }
+        :root[data-accent="green"] { --primary: #22c55e; --primary-hover: #16a34a; }
         :root {
             --primary-06: color-mix(in srgb, var(--primary) 6%, transparent);
             --primary-10: color-mix(in srgb, var(--primary) 10%, transparent);
             --primary-16: color-mix(in srgb, var(--primary) 16%, transparent);
             --primary-18: color-mix(in srgb, var(--primary) 18%, transparent);
             --primary-28: color-mix(in srgb, var(--primary) 28%, transparent);
+            --nav-icon-size: 18px;
+            --nav-icon-size-collapsed: 22px;
+            --tint: 10%;
         }
+        :root[data-iconsize="large"] { --nav-icon-size: 23px; --nav-icon-size-collapsed: 27px; }
+        :root[data-tint="off"] { --tint: 0%; }
+        :root[data-tint="soft"] { --tint: 10%; }
+        :root[data-tint="rich"] { --tint: 18%; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
         
         /* 布局 */
@@ -136,6 +157,7 @@
         details.fold > summary::before { content: '▸'; color: var(--text-secondary); transition: transform .15s; display: inline-block; }
         details.fold[open] > summary::before { transform: rotate(90deg); }
         details.fold .fold-body { margin-top: 12px; }
+        .nav-ico { font-size: var(--nav-icon-size); line-height: 1; flex: 0 0 auto; display: inline-flex; align-items: center; }
         .nav-item { padding: 10px 14px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-secondary); transition: all 0.2s; margin-bottom: 4px; }
         .nav-item:hover { background: var(--surface2); color: var(--text); }
         .nav-item.active { background: var(--primary); color: white; }
@@ -152,10 +174,12 @@
         .app.collapsed .sidebar-header { padding: 12px 10px; justify-content: center; }
         .app.collapsed .sidebar-user { justify-content: center; }
         .app.collapsed .nav-item { justify-content: center; padding: 10px 0; gap: 0; }
+        .app.collapsed .nav-ico { font-size: var(--nav-icon-size-collapsed); }
         .app.collapsed .sidebar-footer { padding: 12px 0; }
         .app.collapsed .sidebar-bottom { justify-content: center; }
         .app.collapsed #logoutBtn { display: none !important; }
-        .main { flex: 1; overflow-y: auto; padding: 24px; }
+        .main { flex: 1; overflow-y: auto; padding: 16px 12px 16px 10px; }
+        .app.collapsed .main { padding-left: 6px; }
         
         /* 设备卡片 */
         .device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -211,6 +235,7 @@
         .cmd-btn:hover { border-color: var(--primary); background: var(--surface2); }
         .cmd-btn:active { transform: scale(0.97); }
         .cmd-btn .cmd-icon { font-size: 20px; margin-bottom: 6px; }
+        .cmd-btn .cmd-icon svg { width: 20px; height: 20px; display: block; }
         .cmd-btn .cmd-name { font-size: 13px; font-weight: 600; }
         .cmd-btn .cmd-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
         .cmd-btn.limited { border-color: var(--warning); opacity: 0.8; }
@@ -260,7 +285,13 @@
         .scroll-list::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,.68); }
         .image-scroll { max-height: 430px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
         .push-preference-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-bottom:14px; font-size:12px; color:var(--text-secondary); }
-        .push-preference-bar select { width:auto; min-width:190px; padding:7px 10px; border-radius:10px; background:var(--surface); color:var(--text); border:1px solid var(--border); }
+        .inline-select { position: relative; display: inline-flex; }
+        .inline-select-btn { display:flex; align-items:center; gap:8px; min-width:190px; padding:7px 10px; border-radius:10px; background:var(--surface); color:var(--text); border:1px solid var(--border); font-size:12px; cursor:pointer; }
+        .inline-select-caret { margin-left:auto; opacity:.65; }
+        .inline-select-menu { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:30; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.18); overflow:hidden; display:none; }
+        .inline-select-menu.open { display:block; }
+        .inline-select-opt { padding:9px 10px; font-size:12px; color:var(--text); cursor:pointer; }
+        .inline-select-opt:hover, .inline-select-opt.active { background:var(--surface2); }
         .dual-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }
         .quick-slider-card { background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-bottom:14px; }
         .quick-slider-card h3 { font-size:14px; margin:0 0 6px !important; }
@@ -285,6 +316,11 @@
         .segmented { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; }
         .segmented button { border: 0; background: transparent; color: var(--text-secondary); padding: 9px 16px; border-radius: 9px; cursor: pointer; font-size: 13px; }
         .segmented button.active { background: var(--primary); color: white; box-shadow: 0 4px 14px var(--primary-28); }
+        .nav-keys { display:flex; gap:8px; }
+        .nav-keys button { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px 0; color:var(--text-primary); cursor:pointer; }
+        .nav-keys .nav-icon { font-size:21px; line-height:1; display:flex; align-items:center; justify-content:center; }
+        .nav-keys .nav-icon svg { width:21px; height:21px; display:block; }
+        .nav-keys .nav-label { font-size:12px; color:var(--text-secondary); }
         .image-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
         .image-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
         .image-thumb { width:100%; height:130px; object-fit:cover; display:block; background:var(--bg-tertiary); }
@@ -327,15 +363,30 @@
         .target-hint b { color: var(--primary); }
         .target-hint.warn { color: #f59e0b; }
         .target-hint.warn b { color: #f59e0b; }
+        .cmd-sticky { position: sticky; top: 0; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin: 0 0 16px; box-shadow: 0 6px 18px rgba(0,0,0,.16); }
+        .cmd-sticky .device-selector { margin-bottom: 8px; }
+        .cmd-sticky .target-hint { margin: 0; }
+        .nav-keys .nav-icon { font-variant-emoji: text; }
+        .nav-keys button.plain { color: var(--text-primary); }
+        .group-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 14px 0; }
+        .group-card h3 { font-size: 13px; margin: 0 0 8px !important; color: var(--text-secondary); }
+        .group-card .nav-keys button { background: var(--surface2); }
+        .ringer-group button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .ringer-group button.active .nav-label { color: rgba(255,255,255,.85); }
         
         /* 密钥设置 */
         .key-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
         .key-bar label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
         .account-name { font-size: 13px; font-weight: 600; color: var(--text-primary); min-width: 60px; }
         .login-error { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 16px; }
-        .account-row { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+        .account-row { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin-top: 14px; }
         .avatar-preview { width: 84px; height: 84px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 42px; border: 2px solid var(--border); overflow: hidden; flex: 0 0 auto; }
         .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .crop-stage { position: relative; width: 280px; height: 280px; margin: 0 auto; overflow: hidden; border-radius: 14px; background: var(--surface2); border: 1px solid var(--border); touch-action: none; }
+        .crop-stage img { position: absolute; top: 50%; left: 50%; max-width: none; user-select: none; -webkit-user-drag: none; }
+        .crop-frame { position: absolute; inset: 0; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 999px rgba(0,0,0,.3); }
+        .crop-zoom-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--text-secondary); }
+        .crop-zoom-row input[type=range] { flex: 1; }
         .avatar-grid { display: flex; gap: 6px; flex-wrap: wrap; }
         .avatar-chip { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); border: 2px solid transparent; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: all .15s; }
         .avatar-chip:hover { border-color: var(--primary); }
@@ -462,6 +513,7 @@
             border: 1px solid var(--border);
             border-radius: 14px;
             min-height: 320px;
+            margin-top: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -499,26 +551,41 @@
         }
         .screen-control-row .target-hint { margin: 0; flex: 1; min-width: 200px; }
         .aw-input-card {
+            position: relative;
             margin: 8px 0 0;
         }
         .aw-input-card input {
             width: 100%;
             box-sizing: border-box;
             min-width: 0;
-            padding: 9px 12px;
+            padding: 9px 38px 9px 12px;
             border-radius: 10px;
             border: 1px solid var(--border);
             background: var(--surface);
             color: var(--text-primary);
             font-size: 13px;
         }
+        .aw-input-clear {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .aw-input-clear:active { background: var(--surface2); }
         .aw-input-actions {
             display: flex;
             gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 8px;
+            flex-wrap: nowrap;
+            margin-top: 10px;
         }
-        .aw-input-actions .btn { white-space: nowrap; flex: 0 0 auto; }
+        .aw-input-actions .btn { white-space: nowrap; flex: 1 1 0; }
         .screen-frame-wrap {
             position: relative;
             line-height: 0;
@@ -710,6 +777,7 @@
                 <div class="screen-toolbar">
                     <button class="btn btn-primary" onclick="requestScreen()">📺 请求投屏</button>
                     <button class="btn btn-secondary" onclick="requestScreenKeyframe()">🖼 首帧</button>
+                    <button class="btn btn-secondary" onclick="sendCommand('screenshot')" title="需先开启投屏授权">📸 截屏</button>
                     <button class="btn btn-secondary" onclick="stopScreen()">⏹ 停止投屏</button>
                     <label class="inline-toggle" title="Android 10 以上内录手机自身声音；老系统走麦克风外录">
                         <input type="checkbox" id="screenSoundToggle" checked> 带声音
@@ -754,13 +822,13 @@
                 </div>
 
                 <div class="aw-input-card">
-                    <input type="text" id="awTextInput" placeholder="先点手机输入框，再在此输入文字"
+                    <input type="text" id="awTextInput" placeholder="点击输入框，在此输入文字"
                            onkeydown="if(event.key==='Enter')sendAwText()">
+                    <button type="button" class="aw-input-clear" id="awTextClear" onclick="clearAwText()" title="清空" aria-label="清空">🗑️</button>
                 </div>
                 <div class="aw-input-actions">
                     <button class="btn btn-primary" onclick="sendAwText()">⌨️ 输入</button>
-                    <button class="btn btn-secondary" onclick="pullClipboard()">📋 读剪贴板</button>
-                    <button class="btn btn-secondary" onclick="pushClipboard()">📥 写剪贴板</button>
+                    <button class="btn btn-secondary" onclick="pushClipboard()">📥 粘贴</button>
                 </div>
 
                 <div class="screen-stage" id="screenStage">
@@ -770,6 +838,24 @@
                     </div>
                     <div class="screen-placeholder" id="screenPlaceholder">
                         选好设备后点「请求投屏」，手机会弹出录屏授权，允许后画面就出现在这里。
+                    </div>
+                </div>
+
+                <div class="group-card">
+                    <h3>系统导航</h3>
+                    <div class="nav-keys">
+                        <button class="plain" onclick="sendCommand('go_back', {}, navTarget())">
+                            <span class="nav-icon">‹</span>
+                            <span class="nav-label">返回</span>
+                        </button>
+                        <button class="plain" onclick="sendCommand('go_home', {}, navTarget())">
+                            <span class="nav-icon">⌂</span>
+                            <span class="nav-label">桌面</span>
+                        </button>
+                        <button class="plain" onclick="sendCommand('open_recents', {}, navTarget())">
+                            <span class="nav-icon">▢</span>
+                            <span class="nav-label">最近任务</span>
+                        </button>
                     </div>
                 </div>
 
@@ -842,11 +928,13 @@
             <!-- 远程控制 -->
             <div class="page" id="page-commands">
                 <h2 style="margin-bottom:20px">⚡ 远程控制</h2>
-                <div class="device-selector" id="cmdDeviceSelector"></div>
-                <div class="target-hint" id="cmdTargetHint"></div>
+                <div class="cmd-sticky">
+                    <div class="device-selector" id="cmdDeviceSelector"></div>
+                    <div class="target-hint" id="cmdTargetHint"></div>
+                </div>
 
                 <div class="quick-slider-card">
-                    <h3>🎚️ 音量 / 亮度</h3>
+                    <h3>🎚️ 音量</h3>
                     <div class="slider-grid">
                         <div class="slider-row">
                             <div class="slider-label">
@@ -855,38 +943,75 @@
                             </div>
                             <input type="range" id="inlineVolumeSlider" min="0" max="100" value="50" aria-label="媒体音量">
                         </div>
-                        <div class="slider-row">
-                            <div class="slider-label">
-                                <span>屏幕亮度</span>
-                                <span class="slider-value" id="inlineBrightnessValue">--%</span>
-                            </div>
-                            <input type="range" id="inlineBrightnessSlider" min="1" max="100" value="50" aria-label="屏幕亮度">
-                        </div>
                     </div>
                     <div class="slider-hint">松开滑块下发；多选设备时批量应用，单选后自动回读。</div>
                     <div class="slider-actions">
                         <button class="mini-btn" onclick="refreshInlineSliders('volume')">读取音量</button>
-                        <button class="mini-btn" onclick="refreshInlineSliders('brightness')">读取亮度</button>
                     </div>
                 </div>
 
                 <div class="command-section">
                     <h3>🔧 常用控制</h3>
+
+                    <div class="group-card">
+                        <h3>连接与位置</h3>
+                        <div class="nav-keys">
+                            <button onclick="sendCommand('open_location_settings')">
+                                <span class="nav-icon">🛰️</span>
+                                <span class="nav-label">定位</span>
+                            </button>
+                            <button onclick="sendCommand('toggle_bluetooth')">
+                                <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></span>
+                                <span class="nav-label">蓝牙</span>
+                            </button>
+                            <button onclick="sendCommand('toggle_wifi')">
+                                <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
+                                <span class="nav-label">WiFi</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="group-card ringer-group">
+                        <h3>铃声模式</h3>
+                        <div class="nav-keys">
+                            <button onclick="setRingerMode('silent', this)">
+                                <span class="nav-icon">🔇</span>
+                                <span class="nav-label">静音</span>
+                            </button>
+                            <button onclick="setRingerMode('vibrate', this)">
+                                <span class="nav-icon">📳</span>
+                                <span class="nav-label">振动</span>
+                            </button>
+                            <button onclick="setRingerMode('normal', this)">
+                                <span class="nav-icon">🔔</span>
+                                <span class="nav-label">响铃</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="group-card">
+                        <h3>应用管理</h3>
+                        <div class="nav-keys">
+                            <button onclick="showCmdModal('app_launch')">
+                                <span class="nav-icon">🚀</span>
+                                <span class="nav-label">启动应用</span>
+                            </button>
+                            <button onclick="showCmdModal('app_stop')">
+                                <span class="nav-icon">🛑</span>
+                                <span class="nav-label">停止应用</span>
+                            </button>
+                            <button onclick="sendCommand('get_installed_apps')">
+                                <span class="nav-icon">📋</span>
+                                <span class="nav-label">已装应用</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="command-grid">
-                        <button class="cmd-btn" onclick="refreshInlineSliders('volume')">
-                            <div class="cmd-icon">🔊</div>
-                            <div class="cmd-name">获取音量</div>
-                            <div class="cmd-desc">回读媒体音量滑块</div>
-                        </button>
                         <button class="cmd-btn" onclick="sendCommand('toggle_flashlight')">
                             <div class="cmd-icon">🔦</div>
                             <div class="cmd-name">闪光灯</div>
                             <div class="cmd-desc">开关手电筒</div>
-                        </button>
-                        <button class="cmd-btn" onclick="sendCommand('go_home')">
-                            <div class="cmd-icon">🏠</div>
-                            <div class="cmd-name">返回桌面</div>
-                            <div class="cmd-desc">回到主屏幕</div>
                         </button>
                         <button class="cmd-btn" onclick="showCmdModal('vibrate')">
                             <div class="cmd-icon">📳</div>
@@ -908,31 +1033,30 @@
                             <div class="cmd-name">获取定位</div>
                             <div class="cmd-desc">定位、精度和扫描诊断</div>
                         </button>
-                        <button class="cmd-btn" onclick="sendCommand('open_location_settings')">
-                            <div class="cmd-icon">🛰️</div>
-                            <div class="cmd-name">定位设置</div>
-                            <div class="cmd-desc">在手机上打开定位页</div>
-                        </button>
-                        <button class="cmd-btn" onclick="refreshInlineSliders('brightness')">
-                            <div class="cmd-icon">🔆</div>
-                            <div class="cmd-name">获取亮度</div>
-                            <div class="cmd-desc">回读屏幕亮度滑块</div>
-                        </button>
                         <button class="cmd-btn" onclick="showCmdModal('download_file')">
-                            <div class="cmd-icon">⬇️</div>
+                            <div class="cmd-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M7.5 10L12 14.5 16.5 10"/><path d="M5 20.5h14" stroke-width="2.6"/></svg></div>
                             <div class="cmd-name">URL下载</div>
                             <div class="cmd-desc">PDF/HTML/APK等直链存到下载目录</div>
                         </button>
-                        <button class="cmd-btn" onclick="sendCommand('toggle_bluetooth')">
-                            <div class="cmd-icon">🔵</div>
-                            <div class="cmd-name">蓝牙设置</div>
-                            <div class="cmd-desc">直接打开系统蓝牙页</div>
-                        </button>
-                        <button class="cmd-btn" onclick="sendCommand('toggle_wifi')">
-                            <div class="cmd-icon">📶</div>
-                            <div class="cmd-name">WiFi 设置</div>
-                            <div class="cmd-desc">新系统打开设置页</div>
-                        </button>
+                    </div>
+
+                    <div class="group-card">
+                        <h3>系统导航</h3>
+                        <div class="nav-keys">
+                            <button class="plain" onclick="sendCommand('go_back', {}, navTarget())">
+                                <span class="nav-icon">‹</span>
+                                <span class="nav-label">返回</span>
+                            </button>
+                            <button class="plain" onclick="sendCommand('go_home', {}, navTarget())">
+                                <span class="nav-icon">⌂</span>
+                                <span class="nav-label">桌面</span>
+                            </button>
+                            <button class="plain" onclick="sendCommand('open_recents', {}, navTarget())">
+                                <span class="nav-icon">▢</span>
+                                <span class="nav-label">最近任务</span>
+                            </button>
+                        </div>
+                        <div class="slider-hint">返回与最近任务需在手机端开启无障碍服务。</div>
                     </div>
 
                     <details class="advanced-details">
@@ -941,30 +1065,10 @@
                             以下功能依赖勿扰、修改系统设置、设备管理员、无障碍等特殊授权，或受 Android/ColorOS 版本限制。首次使用时请按手机端“权限与后台保活”中的提示开启。
                         </div>
                         <div class="command-grid">
-                            <div class="segmented" role="group" aria-label="铃声模式">
-                                <button type="button" onclick="setRingerMode('silent', this)">🔇 静音</button>
-                                <button type="button" onclick="setRingerMode('vibrate', this)">📳 振动</button>
-                                <button type="button" onclick="setRingerMode('normal', this)">🔔 响铃</button>
-                            </div>
-                            <button class="cmd-btn limited" onclick="document.getElementById('inlineBrightnessSlider')?.focus()">
-                                <div class="cmd-icon">🌙</div>
-                                <div class="cmd-name">亮度滑块</div>
-                                <div class="cmd-desc">回到顶部快捷调节</div>
-                            </button>
                             <button class="cmd-btn limited" onclick="sendCommand('lock_screen')">
                                 <div class="cmd-icon">🔒</div>
                                 <div class="cmd-name">息屏/锁屏</div>
                                 <div class="cmd-desc">设备管理员或无障碍</div>
-                            </button>
-                            <button class="cmd-btn limited" onclick="sendCommand('go_back')">
-                                <div class="cmd-icon">⬅️</div>
-                                <div class="cmd-name">返回</div>
-                                <div class="cmd-desc">需开启无障碍服务</div>
-                            </button>
-                            <button class="cmd-btn limited" onclick="sendCommand('open_recents')">
-                                <div class="cmd-icon">▦</div>
-                                <div class="cmd-name">最近任务</div>
-                                <div class="cmd-desc">需开启无障碍服务</div>
                             </button>
                             <button class="cmd-btn limited" onclick="sendCommand('open_notifications')">
                                 <div class="cmd-icon">🔔</div>
@@ -977,39 +1081,14 @@
                                 <div class="cmd-desc">需开启无障碍服务</div>
                             </button>
                             <button class="cmd-btn limited" onclick="sendCommand('show_power_dialog')">
-                                <div class="cmd-icon">⏻</div>
+                                <div class="cmd-icon">🔘</div>
                                 <div class="cmd-name">电源菜单</div>
                                 <div class="cmd-desc">需开启无障碍服务</div>
-                            </button>
-                            <button class="cmd-btn limited" onclick="sendCommand('screenshot')">
-                                <div class="cmd-icon">📸</div>
-                                <div class="cmd-name">截屏</div>
-                                <div class="cmd-desc">需屏幕录制/辅助能力</div>
                             </button>
                         </div>
                     </details>
                 </div>
                 
-                <div class="command-section">
-                    <h3>📱 应用管理</h3>
-                    <div class="command-grid">
-                        <button class="cmd-btn" onclick="showCmdModal('app_launch')">
-                            <div class="cmd-icon">🚀</div>
-                            <div class="cmd-name">启动应用</div>
-                            <div class="cmd-desc">打开指定应用</div>
-                        </button>
-                        <button class="cmd-btn limited" onclick="showCmdModal('app_stop')">
-                            <div class="cmd-icon">🛑</div>
-                            <div class="cmd-name">停止应用</div>
-                            <div class="cmd-desc">仅能杀后台缓存</div>
-                        </button>
-                        <button class="cmd-btn" onclick="sendCommand('get_installed_apps')">
-                            <div class="cmd-icon">📋</div>
-                            <div class="cmd-name">已装应用</div>
-                            <div class="cmd-desc">列出所有应用</div>
-                        </button>
-                    </div>
-                </div>
             </div>
             
             <!-- 信息查询 -->
@@ -1104,10 +1183,20 @@
                 <h2 style="margin-bottom:8px">📦 文件推送</h2>
                 <div class="push-preference-bar">
                     <label for="pushDefaultMode">默认推送方式</label>
-                    <select id="pushDefaultMode">
-                        <option value="save">静默保存（仅加入下载）</option>
-                        <option value="direct">直接显示 / 下载后打开</option>
-                    </select>
+                    <div class="inline-select" id="pushModeSelectWrap">
+                        <select id="pushDefaultMode" style="display:none">
+                            <option value="save">静默保存（仅加入下载）</option>
+                            <option value="direct">直接显示 / 下载后打开</option>
+                        </select>
+                        <button type="button" class="inline-select-btn" id="pushModeBtn" aria-haspopup="listbox">
+                            <span id="pushModeLabel">静默保存（仅加入下载）</span>
+                            <span class="inline-select-caret">▾</span>
+                        </button>
+                        <div class="inline-select-menu" id="pushModeMenu" role="listbox">
+                            <div class="inline-select-opt" role="option" data-value="save">静默保存（仅加入下载）</div>
+                            <div class="inline-select-opt" role="option" data-value="direct">直接显示 / 下载后打开</div>
+                        </div>
+                    </div>
                     <span>每个文件右侧仍可单独选择“保存”或“直接”。App 在后台时，直接显示会转为通知。</span>
                 </div>
                 <div class="device-selector" id="fileDeviceSelector"></div>
@@ -1160,8 +1249,12 @@
                     <div class="audio-list scroll-list" id="fileList"></div>
                 </div>
 
-                <div style="color:var(--text-secondary);font-size:12px;margin-top:14px;line-height:1.6">
-                    图片存到 Pictures/AwAgent/Images，影片存到 Movies/AwAgent/Videos，音乐存到 Music/AwAgent/Music，文档和压缩包存到 Download/AwAgent/Files；均由手机系统下载器完成。
+                <div style="color:var(--text-secondary);font-size:12px;margin-top:14px;line-height:1.8">
+                    <div>🖼️ 图片 → Pictures/AwAgent/Images</div>
+                    <div>🎬 影片 → Movies/AwAgent/Videos</div>
+                    <div>🎵 音乐 → Music/AwAgent/Music</div>
+                    <div>📄 文档 / 压缩包 → Download/AwAgent/Files</div>
+                    <div style="opacity:.75">均由手机系统下载器完成。</div>
                 </div>
             </div>
 
@@ -1217,7 +1310,7 @@
                     <div class="section-head">
                         <h3 style="margin:0">头像与显示名</h3>
                         <div>
-                            <button class="btn btn-secondary" id="profileEditBtn" onclick="startEditProfile()">我要修改</button>
+                            <button class="btn btn-secondary" id="profileEditBtn" onclick="startEditProfile()">编辑资料</button>
                             <button class="btn btn-primary" id="profileSaveBtn" style="display:none" onclick="saveProfile()">保存资料</button>
                             <button class="btn btn-secondary" id="profileCancelBtn" style="display:none" onclick="cancelEditProfile()">取消</button>
                         </div>
@@ -1227,9 +1320,9 @@
                         <div style="flex:1;min-width:220px">
                             <label class="field-label">选择预设头像</label>
                             <div class="avatar-grid" id="avatarGrid"></div>
-                            <label class="field-label" style="margin-top:12px">或上传图片（≤200KB）</label>
+                            <label class="field-label" style="margin-top:12px">或上传图片（≤1MB）</label>
                             <input type="file" id="avatarFile" accept="image/*" style="display:none">
-                            <button type="button" class="btn btn-secondary" id="avatarFileBtn" onclick="document.getElementById('avatarFile').click()">📷 选择图片</button>
+                            <button type="button" class="btn btn-secondary" id="avatarFileBtn" onclick="document.getElementById('avatarFile').click()">选择图片</button>
                         </div>
                     </div>
                     <label class="field-label" style="margin-top:14px">显示名</label>
@@ -1257,6 +1350,21 @@
                             <button type="button" class="accent-swatch" data-accent-value="cyan" style="background:#06b6d4" title="青"></button>
                             <button type="button" class="accent-swatch" data-accent-value="purple" style="background:#8b5cf6" title="紫"></button>
                             <button type="button" class="accent-swatch" data-accent-value="green" style="background:#22c55e" title="绿"></button>
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <label class="field-label" style="margin:0">图标大小</label>
+                        <div class="pref-group" id="iconSizeGroup">
+                            <button type="button" class="pref-chip" data-iconsize-value="small">标准</button>
+                            <button type="button" class="pref-chip" data-iconsize-value="large">加大</button>
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <label class="field-label" style="margin:0">背景着色</label>
+                        <div class="pref-group" id="tintGroup">
+                            <button type="button" class="pref-chip" data-tint-value="off">关闭</button>
+                            <button type="button" class="pref-chip" data-tint-value="soft">淡雅</button>
+                            <button type="button" class="pref-chip" data-tint-value="rich">稍浓</button>
                         </div>
                     </div>
                     <div class="pref-row">
@@ -1404,10 +1512,16 @@
                     <summary>🖥️ 当前浏览器实时日志</summary>
                     <div class="fold-body">
                         <div style="margin-bottom:10px"><button class="btn btn-secondary" onclick="clearLogs()">清空</button></div>
-                        <div class="log-panel" id="logPanel">
-                            <div class="empty-state" style="padding:30px">
-                                <p>暂无操作记录</p>
-                            </div>
+                        <div style="max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:12px">
+                            <table class="detail-table log-table">
+                                <colgroup><col style="width:108px"><col style="width:78px"><col style="width:92px"><col></colgroup>
+                                <thead>
+                                    <tr><th class="c-nowrap">时间</th><th class="c-nowrap">类型</th><th class="c-nowrap">设备</th><th>消息</th></tr>
+                                </thead>
+                                <tbody id="logPanel">
+                                    <tr><td colspan="4" class="empty-state" style="padding:30px;color:var(--text-secondary)"><p>暂无操作记录</p></td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </details>
@@ -1457,6 +1571,25 @@
                 <button id="qrTabAgent" class="btn btn-secondary" onclick="switchQrMode('agent')">📱 被控端</button>
                 <button id="qrTabConsole" class="btn btn-secondary" onclick="switchQrMode('console')">🖥️ 主控端</button>
                 <button class="btn btn-secondary" onclick="document.getElementById('qrModal').classList.remove('show')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cropModal">
+        <div class="modal" style="max-width:340px">
+            <h3>✂️ 裁剪头像</h3>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 12px">拖动图片调整位置，滑块缩放，圆圈内为头像区域。</p>
+            <div class="crop-stage" id="cropStage">
+                <img id="cropImg" alt="裁剪图片" draggable="false">
+                <div class="crop-frame"></div>
+            </div>
+            <div class="crop-zoom-row">
+                <span>缩放</span>
+                <input type="range" id="cropRange" min="1" max="3" step="0.01" value="1">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeCrop()">取消</button>
+                <button class="btn btn-primary" onclick="confirmCrop()">确定裁剪</button>
             </div>
         </div>
     </div>
@@ -1511,10 +1644,13 @@
                 '请先在上面选一台设备': 'Select a device above first', '选择设备': 'Select device', '开始': 'Start', '停止': 'Stop',
                 '失败': 'Failed', '成功': 'Success', '未知': 'Unknown', '读取中…': 'Reading…', '已停止': 'Stopped', '不可用': 'Unavailable',
                 '先选一台设备': 'Select a device first', '选好设备后，这里会列出它支持哪些插件。': 'Supported plugins will appear after a device is selected.',
-                '头像与显示名': 'Avatar & Display Name', '我要修改': 'Edit', '保存资料': 'Save', '选择预设头像': 'Choose a preset avatar',
-                '或上传图片（≤200KB）': 'Or upload an image (≤200KB)', '📷 选择图片': '📷 Choose image', '显示名': 'Display name', '例如：老王的电脑': "e.g. Alice's computer",
+                '头像与显示名': 'Avatar & Display Name', '编辑资料': 'Edit profile', '保存资料': 'Save', '选择预设头像': 'Choose a preset avatar',
+                '或上传图片（≤1MB）': 'Or upload an image (≤1MB)', '选择图片': 'Choose image', '显示名': 'Display name', '例如：老王的电脑': "e.g. Alice's computer",
+                '✂️ 裁剪头像': '✂️ Crop avatar', '拖动图片调整位置，滑块缩放，圆圈内为头像区域。': 'Drag to move, use the slider to zoom. The circle is the avatar area.', '缩放': 'Zoom', '确定裁剪': 'Apply crop',
                 '🎨 外观与语言': '🎨 Appearance & Language', '主题': 'Theme', '跟随系统': 'System', '浅色': 'Light', '深色': 'Dark',
                 '主色': 'Accent', '自动': 'Auto', '蓝': 'Blue', '青': 'Cyan', '紫': 'Purple', '绿': 'Green',
+                '图标大小': 'Icon size', '标准': 'Standard', '加大': 'Large',
+                '背景着色': 'Background tint', '关闭': 'Off', '淡雅': 'Subtle', '稍浓': 'Strong',
                 '语言': 'Language', '简体中文': 'Simplified Chinese', '繁體中文': 'Traditional Chinese',
                 '历史记录': 'History', '在信息查询页显示历史登录设备': 'Show previously connected devices in Device Info',
                 '🔄 刷新': '🔄 Refresh', '🕘 历史登录设备': '🕘 Previously connected devices', '暂无历史登录设备记录。': 'No previously connected devices.',
@@ -1554,17 +1690,18 @@
                 '备注': 'Remark', '文件名': 'File name', '包名': 'Package', '结果': 'Result', '是': 'Yes', '否': 'No',
                 '操作失败': 'Operation failed', '提示': 'Message', '文本': 'Text', '文档': 'Document', '视频': 'Video', '暂无图片': 'No images',
                 '暂无审计事件': 'No audit events', '暂无命令记录': 'No command records',
-                'VW Server 控制面板': 'VW Server Control Panel',
+                '加载更多': 'Load more',
+                'AW 主控端控制台': 'AW Console',
                 '📊 设备概览': '📊 Dashboard', '⚡ 远程控制': '⚡ Remote Control', '📈 信息查询': '📈 Device Info',
                 '🖥 投屏画面': '🖥 Screen Mirroring', '🎙 声音回传': '🎙 Audio Stream', '🧩 插件': '🧩 Plugins',
                 '🎵 音频播放': '🎵 Audio Player', '📦 文件推送': '📦 File Push', '🔔 消息通知': '🔔 Notifications',
                 '📋 审计与日志': '📋 Audit & Logs', '触摸回控': 'Touch control', '群控广播': 'Group broadcast',
-                '⌨️ 输入': '⌨️ Input', '📋 读剪贴板': '📋 Read clipboard', '📥 写剪贴板': '📥 Write clipboard',
+                '⌨️ 输入': '⌨️ Input', '📋 读剪贴板': '📋 Read clipboard', '📥 写剪贴板': '📥 Write clipboard', '📋 读取': '📋 Read', '📥 粘贴': '📥 Paste', '旋转屏幕': 'Rotate screen',
                 '10 帧': '10 fps', '15 帧': '15 fps', '20 帧': '20 fps', '25 帧': '25 fps', '30 帧': '30 fps',
                 '流畅': 'Smooth', '均衡': 'Balanced', '清晰': 'Sharp', '🎚️ 面板音量': '🎚️ Panel volume',
                 '电脑这边听到多大，不影响手机': 'Panel volume does not affect the phone', '📶 当前通道': '📶 Channel',
                 '16kHz · 单声道': '16kHz · Mono', '音源': 'Source', '已接收': 'Received', '时长': 'Duration',
-                '🎚️ 音量 / 亮度': '🎚️ Volume / Brightness', '屏幕亮度': 'Screen brightness',
+                '🎚️ 音量': '🎚️ Volume', '屏幕亮度': 'Screen brightness',
                 '松开滑块下发；多选设备时批量应用，单选后自动回读。': 'Release the slider to apply; batch applies to selected devices and reads back after single select.',
                 '读取音量': 'Read volume', '读取亮度': 'Read brightness', '🔧 常用控制': '🔧 Common Controls',
                 '获取音量': 'Get volume', '回读媒体音量滑块': 'Read back media volume slider', '开关手电筒': 'Toggle flashlight',
@@ -1576,8 +1713,9 @@
                 '🛠️ 高级设置 / 特殊权限功能': '🛠️ Advanced / Special Permissions', '🔇 静音': '🔇 Mute',
                 '📳 振动': '📳 Vibrate', '🔔 响铃': '🔔 Ring', '亮度滑块': 'Brightness slider',
                 '回到顶部快捷调节': 'Back to top shortcuts', '息屏/锁屏': 'Screen off / Lock', '设备管理员或无障碍': 'Device admin or accessibility',
-                '返回': 'Back', '需开启无障碍服务': 'Accessibility service required', '截屏': 'Screenshot',
-                '需屏幕录制/辅助能力': 'Screen recording / assistive capability required', '📱 应用管理': '📱 App Manager',
+                '返回': 'Back', '需开启无障碍服务': 'Accessibility service required', '截屏': 'Screenshot', '📸 截屏': '📸 Screenshot',
+                '系统导航': 'System navigation', '连接与位置': 'Connectivity & location', '定位': 'Location', '蓝牙': 'Bluetooth', 'WiFi': 'Wi-Fi', '桌面': 'Home', '返回与最近任务需在手机端开启无障碍服务。': 'Back and recents require the accessibility service on the phone.',
+                '需屏幕录制/辅助能力': 'Screen recording / assistive capability required', '需先开启投屏授权': 'Mirroring permission required first', '已截屏': 'Screenshot captured', '📱 应用管理': '📱 App Manager', '应用管理': 'App Manager',
                 '打开指定应用': 'Open selected app', '仅能杀后台缓存': 'Only clears background cache', '列出所有应用': 'List all apps',
                 '🔄 刷新全部': '🔄 Refresh all', '📱 设备媒体音量': '📱 Device media volume', '🔊 音量操作': '🔊 Volume actions',
                 '静音': 'Mute', '点击或拖拽上传音频': 'Click or drag to upload audio',
@@ -1600,7 +1738,7 @@
                 '收起': 'Collapse', '口令已复制': 'Passcode copied', '初始凭据已复制': 'Initial credentials copied', '复制失败': 'Copy failed',
                 '保存中…': 'Saving…', '保存失败': 'Save failed', '请填写新账号名和当前密码': 'Enter a new username and current password',
                 '提交中…': 'Submitting…', '两次输入的新密码不一致': 'The two new passwords do not match', '新密码至少 8 位': 'New password must be at least 8 characters',
-                '密码已修改，请重新登录': 'Password changed. Sign in again.', '正在打包…': 'Packaging…', '图片超过 200KB，请压缩后再传': 'Image exceeds 200KB; compress it first',
+                '密码已修改，请重新登录': 'Password changed. Sign in again.', '正在打包…': 'Packaging…', '图片超过 1MB，请压缩后再传': 'Image exceeds 1MB; compress it first',
                 '命令失败': 'Command failed', '此功能受系统限制': 'This feature is restricted by the system', '控制面板未连接，请输入密钥': 'Panel disconnected; enter the key',
                 '没有在线设备': 'No online devices', '先粘贴一个链接': 'Paste a link first', '链接要以 http:// 或 https:// 开头': 'The link must start with http:// or https://',
                 '已让手机用浏览器打开': 'The phone was asked to open it in a browser', '已推送图片，手机上会直接显示': 'Image pushed; it will show on the phone directly',
@@ -1618,6 +1756,7 @@
                 '重复图片已跳过': 'Duplicate image skipped', '图片上传成功': 'Image uploaded', '请先登录面板': 'Sign in to the panel first',
                 '用手机系统相机或浏览器扫码，确认打开“AW 被控端”后会自动填入地址和密钥并连接。二维码只下发首次接入用的共享密钥；设备连接成功后，服务端会为该设备签发独立 Token。': 'Scan with the phone camera or browser. After opening AW Agent, the URL and key are filled automatically. The QR only carries the shared first-enrollment key; after the device connects, the server issues an independent device Token.',
                 '先点手机输入框，再在此输入文字': 'Tap a phone field first, then type here',
+                '点击输入框，在此输入文字': 'Tap the field, then type here',
                 '粘贴 http(s) 链接': 'Paste an http(s) link',
                 '文件名，例如 通知.txt': 'File name, e.g. notice.txt',
                 '把要推送的文字、清单或命令内容粘贴到这里...': 'Paste the text, list, or command content to push here...',
@@ -1642,6 +1781,11 @@
                 '一次拉齐所有在线设备的关键信息，按项目并排对比。点任意一块看完整明细。': 'Pull key information from all online devices at once and compare side by side. Tap any card for full details.',
                 '跟随上方勾选设备；可单独点一台，也可批量调整所选设备。': 'Follows the devices selected above; tap one individually or adjust the selected devices in batch.',
                 '图片存到 Pictures/AwAgent/Images，影片存到 Movies/AwAgent/Videos，音乐存到 Music/AwAgent/Music，文档和压缩包存到 Download/AwAgent/Files；均由手机系统下载器完成。': 'Images go to Pictures/AwAgent/Images, videos to Movies/AwAgent/Videos, music to Music/AwAgent/Music, and documents/archives to Download/AwAgent/Files; all handled by the phone’s system downloader.',
+                '🖼️ 图片 → Pictures/AwAgent/Images': '🖼️ Images → Pictures/AwAgent/Images',
+                '🎬 影片 → Movies/AwAgent/Videos': '🎬 Videos → Movies/AwAgent/Videos',
+                '🎵 音乐 → Music/AwAgent/Music': '🎵 Music → Music/AwAgent/Music',
+                '📄 文档 / 压缩包 → Download/AwAgent/Files': '📄 Documents / archives → Download/AwAgent/Files',
+                '均由手机系统下载器完成。': 'All handled by the phone’s system downloader.',
                 '每个文件右侧仍可单独选择“保存”或“直接”。App 在后台时，直接显示会转为通知。': 'Each file can still be saved or opened directly on its right side. When the app is in the background, direct display falls back to a notification.',
                 '图片存进相册，音频可直接在线播放（不占存储），视频和其他文件先下载到手机；网页交给手机浏览器。': 'Images go to the gallery, audio can play online without taking storage, videos and other files download to the phone first; web pages open in the phone browser.',
                 'MP4/MKV/MOV、PDF/Word/Excel/PPT/TXT/CSV/ZIP/APK 等；大文件请等待上传完成': 'MP4/MKV/MOV, PDF/Word/Excel/PPT/TXT/CSV/ZIP/APK, etc. Wait for large files to finish uploading',
@@ -1683,7 +1827,7 @@
                 'Android版本': 'Android version', 'API等级': 'API level', '电池优化白名单': 'Battery whitelist',
                 '通知权限': 'Notification permission', '打开 App 自动连接': 'Auto-connect on app open', '断线自动重连': 'Auto-reconnect',
                 '重启后恢复连接': 'Restore connection after reboot', '系统类型': 'System type', '厂商设置指南': 'Vendor guide',
-                '断线/重启后恢复': 'Restore after disconnect/reboot', '经度': 'Longitude', '精度(米)': 'Accuracy (m)',
+                '断线/重启后恢复': 'Restore after disconnect/reboot', '纬度': 'Latitude', '经度': 'Longitude', '精度(米)': 'Accuracy (m)',
                 '定位来源': 'Location provider', '大致地址': 'Approximate address', '后台始终定位': 'Background location',
                 '定位时间': 'Location time', '地图链接': 'Map link', '下载任务ID': 'Download task ID', 'GPS定位': 'GPS location',
                 '网络定位': 'Network location', '定位总开关': 'Location master switch', 'WLAN扫描辅助': 'WLAN scan',
@@ -1707,7 +1851,18 @@
                 '请先在上方设备选择器中选择设备': 'Select a device in the selector above',
                 '群控广播：同一手势/文本将串行发送到': 'Group broadcast: the same gesture/text is sent in sequence to',
                 '台（比例坐标，自动适配分辨率）': 'devices (scaled coordinates, auto-fit resolution)',
-                '当前只控制投屏设备：': 'Controlling only the mirroring device: ', '勾选「群控广播」可同时操作多选设备': 'Enable "Group broadcast" to operate multiple selected devices'
+                '当前只控制投屏设备：': 'Controlling only the mirroring device: ', '勾选「群控广播」可同时操作多选设备': 'Enable "Group broadcast" to operate multiple selected devices',
+                '收起侧栏': 'Collapse sidebar', '振动': 'Vibrate', '响铃': 'Ring',
+                '缩小': 'Decrease font size', '放大': 'Increase font size', '重置': 'Reset',
+                '类型': 'Type', '消息': 'Message', '裁剪图片': 'Crop image',
+                '🎮 触摸回控与手势': '🎮 Touch Control & Gestures',
+                '在投屏画面上直接点按、长按、滑动，坐标按 0~1 比例映射到本机分辨率。需要 Android 7.0+ 并在手机端开启无障碍服务。': 'Tap, long-press or swipe directly on the mirrored screen; coordinates map to this device’s resolution on a 0–1 scale. Requires Android 7.0+ and the phone’s accessibility service enabled.',
+                '⌨️ 远程输入与剪贴板': '⌨️ Remote Input & Clipboard',
+                '向当前聚焦的输入框写入文字，直接写入失败时自动降级为剪贴板粘贴；支持把文字同步到手机剪贴板。': 'Writes text to the focused input; if direct assignment fails, it falls back to clipboard paste. Syncs text to the phone clipboard.',
+                '🔀 比例群控广播': '🔀 Scaled Group Broadcast',
+                '一次手势或一段文本按相对坐标串行广播给所选设备，自动适配不同分辨率，适合同时翻页、点同一位置、统一输入。纯面板能力，随触摸回控一起使用。': 'Broadcast one gesture or text to the selected devices in sequence using relative coordinates, auto-fitting different resolutions. Good for turning pages, tapping the same spot, or unified input. Panel-only, used with touch control.',
+                '已保存，设备端下次操作会看到「': 'Saved; the device will see this on the next action: “',
+                '账号已改为': 'Account changed to', '已下载': 'Downloaded', '已复制详情': 'Details copied'
             },
             'zh-TW': {
                 '设备概覽': '裝置概覽', '设备概览': '裝置概覽', '远程控制': '遠程控制', '信息查询': '資訊查詢', '投屏画面': '投屏畫面',
@@ -1721,10 +1876,13 @@
                 '已连接': '已連線', '请先选择设备': '請先選擇裝置', '请先在上面选一台设备': '請先在上方選擇一台裝置', '选择设备': '選擇裝置',
                 '开始': '開始', '停止': '停止', '失败': '失敗', '成功': '成功', '未知': '未知', '读取中…': '讀取中…', '已停止': '已停止',
                 '不可用': '無法使用', '先选一台设备': '先選擇一台裝置', '选好设备后，这里会列出它支持哪些插件。': '選好裝置後，這裡會列出支援的外掛。',
-                '头像与显示名': '頭像與顯示名稱', '我要修改': '修改', '保存资料': '儲存', '选择预设头像': '選擇預設頭像',
-                '或上传图片（≤200KB）': '或上傳圖片（≤200KB）', '📷 选择图片': '📷 選擇圖片', '显示名': '顯示名稱', '例如：老王的电脑': '例如：老王的電腦',
+                '头像与显示名': '頭像與顯示名稱', '编辑资料': '編輯資料', '保存资料': '儲存', '选择预设头像': '選擇預設頭像',
+                '或上传图片（≤1MB）': '或上傳圖片（≤1MB）', '选择图片': '選擇圖片', '显示名': '顯示名稱', '例如：老王的电脑': '例如：老王的電腦',
+                '✂️ 裁剪头像': '✂️ 裁剪頭像', '拖动图片调整位置，滑块缩放，圆圈内为头像区域。': '拖動圖片調整位置，滑塊縮放，圓圈內為頭像區域。', '缩放': '縮放', '确定裁剪': '確定裁剪',
                 '🎨 外观与语言': '🎨 外觀與語言', '主题': '主題', '跟随系统': '跟隨系統', '浅色': '淺色', '深色': '深色', '主色': '主色',
                 '语言': '語言', '自动': '自動', '蓝': '藍', '青': '青', '紫': '紫', '绿': '綠',
+                '图标大小': '圖示大小', '标准': '標準', '加大': '加大',
+                '背景着色': '背景著色', '关闭': '關閉', '淡雅': '淡雅', '稍浓': '稍濃',
                 '历史记录': '歷史記錄', '在信息查询页显示历史登录设备': '在資訊查詢頁顯示曾經連線的裝置',
                 '🔄 刷新': '🔄 重新整理', '🕘 历史登录设备': '🕘 曾經連線的裝置', '暂无历史登录设备记录。': '尚無曾經連線的裝置記錄。',
                 '暂无事件记录。': '尚無事件記錄。', '连接与事件明细': '連線與事件明細', '命令记录': '命令記錄',
@@ -1758,17 +1916,18 @@
                 '型号': '型號', '品牌': '品牌', '设备名称': '裝置名稱', '摘要': '摘要', '说明': '說明', '备注': '備註', '文件名': '檔名',
                 '包名': '包名', '结果': '結果', '是': '是', '否': '否', '操作失败': '操作失敗', '提示': '提示', '文本': '文字', '文档': '文件', '视频': '影片',
                 '暂无图片': '暫無圖片', '暂无审计事件': '暫無審計事件', '暂无命令记录': '暫無命令記錄',
-                'VW Server 控制面板': 'VW Server 控制面板',
+                '加载更多': '載入更多',
+                'AW 主控端控制台': 'AW 主控端控制台',
                 '📊 设备概览': '📊 裝置概覽', '⚡ 远程控制': '⚡ 遠程控制', '📈 信息查询': '📈 資訊查詢',
                 '🖥 投屏画面': '🖥 投屏畫面', '🎙 声音回传': '🎙 聲音回傳', '🧩 插件': '🧩 外掛',
                 '🎵 音频播放': '🎵 音訊播放', '📦 文件推送': '📦 檔案推送', '🔔 消息通知': '🔔 消息通知',
                 '📋 审计与日志': '📋 審計與日誌', '触摸回控': '觸控回控', '群控广播': '群控廣播',
-                '⌨️ 输入': '⌨️ 輸入', '📋 读剪贴板': '📋 讀取剪貼簿', '📥 写剪贴板': '📥 寫入剪貼簿',
+                '⌨️ 输入': '⌨️ 輸入', '📋 读剪贴板': '📋 讀取剪貼簿', '📥 写剪贴板': '📥 寫入剪貼簿', '📋 读取': '📋 讀取', '📥 粘贴': '📥 貼上', '旋转屏幕': '旋轉螢幕',
                 '10 帧': '10 幀', '15 帧': '15 幀', '20 帧': '20 幀', '25 帧': '25 幀', '30 帧': '30 幀',
                 '流畅': '流暢', '均衡': '均衡', '清晰': '清晰', '🎚️ 面板音量': '🎚️ 面板音量',
                 '电脑这边听到多大，不影响手机': '面板聽到的音量不影響手機', '📶 当前通道': '📶 目前通道',
                 '16kHz · 单声道': '16kHz · 單聲道', '音源': '音源', '已接收': '已接收', '时长': '時長',
-                '🎚️ 音量 / 亮度': '🎚️ 音量 / 亮度', '屏幕亮度': '螢幕亮度',
+                '🎚️ 音量': '🎚️ 音量', '屏幕亮度': '螢幕亮度',
                 '松开滑块下发；多选设备时批量应用，单选后自动回读。': '放開滑桿後下發；多選裝置批量套用，單選後自動回讀。',
                 '读取音量': '讀取音量', '读取亮度': '讀取亮度', '🔧 常用控制': '🔧 常用控制',
                 '获取音量': '取得音量', '回读媒体音量滑块': '回讀媒體音量滑桿', '开关手电筒': '開關手電筒',
@@ -1780,8 +1939,9 @@
                 '🛠️ 高级设置 / 特殊权限功能': '🛠️ 進階設定 / 特殊權限功能', '🔇 静音': '🔇 靜音',
                 '📳 振动': '📳 震動', '🔔 响铃': '🔔 響鈴', '亮度滑块': '亮度滑桿',
                 '回到顶部快捷调节': '返回頂部快捷調整', '息屏/锁屏': '熄屏/鎖屏', '设备管理员或无障碍': '裝置管理員或無障礙',
-                '返回': '返回', '需开启无障碍服务': '需開啟無障礙服務', '截屏': '截圖',
-                '需屏幕录制/辅助能力': '需螢幕錄製/輔助能力', '📱 应用管理': '📱 應用管理',
+                '返回': '返回', '需开启无障碍服务': '需開啟無障礙服務', '截屏': '截圖', '📸 截屏': '📸 截圖',
+                '系统导航': '系統導覽', '连接与位置': '連線與位置', '定位': '定位', '蓝牙': '藍牙', 'WiFi': 'WiFi', '桌面': '桌面', '返回与最近任务需在手机端开启无障碍服务。': '返回與最近任務需在手機上開啟無障礙服務',
+                '需屏幕录制/辅助能力': '需螢幕錄製/輔助能力', '需先开启投屏授权': '需先開啟投屏授權', '已截屏': '已截圖', '📱 应用管理': '📱 應用管理', '应用管理': '應用管理',
                 '打开指定应用': '開啟指定應用', '仅能杀后台缓存': '只能清除背景快取', '列出所有应用': '列出所有應用',
                 '🔄 刷新全部': '🔄 重新整理全部', '📱 设备媒体音量': '📱 裝置媒體音量', '🔊 音量操作': '🔊 音量操作',
                 '静音': '靜音', '点击或拖拽上传音频': '點選或拖曳上傳音訊',
@@ -1804,7 +1964,7 @@
                 '收起': '收合', '口令已复制': '口令已複製', '初始凭据已复制': '初始憑據已複製', '复制失败': '複製失敗',
                 '保存中…': '儲存中…', '保存失败': '儲存失敗', '请填写新账号名和当前密码': '請輸入新帳號名稱與目前密碼',
                 '提交中…': '提交中…', '两次输入的新密码不一致': '兩次輸入的新密碼不一致', '新密码至少 8 位': '新密碼至少 8 位',
-                '密码已修改，请重新登录': '密碼已修改，請重新登入', '正在打包…': '打包中…', '图片超过 200KB，请压缩后再传': '圖片超過 200KB，請先壓縮',
+                '密码已修改，请重新登录': '密碼已修改，請重新登入', '正在打包…': '打包中…', '图片超过 1MB，请压缩后再传': '圖片超過 1MB，請先壓縮',
                 '命令失败': '命令失敗', '此功能受系统限制': '此功能受系統限制', '控制面板未连接，请输入密钥': '面板未連線，請輸入金鑰',
                 '没有在线设备': '目前無線上裝置', '先粘贴一个链接': '先貼上連結', '链接要以 http:// 或 https:// 开头': '連結必須以 http:// 或 https:// 開頭',
                 '已让手机用浏览器打开': '已請求手機用瀏覽器開啟', '已推送图片，手机上会直接显示': '圖片已推送，手機上會直接顯示',
@@ -1822,6 +1982,7 @@
                 '重复图片已跳过': '重複圖片已略過', '图片上传成功': '圖片上傳成功', '请先登录面板': '請先登入面板',
                 '用手机系统相机或浏览器扫码，确认打开“AW 被控端”后会自动填入地址和密钥并连接。二维码只下发首次接入用的共享密钥；设备连接成功后，服务端会为该设备签发独立 Token。': '用手機系統相機或瀏覽器掃碼，開啟「AW 被控端」後會自動填入地址和金鑰並連線。二維碼只下發首次接入用的共享金鑰；裝置連線成功後，伺服器會為該裝置簽發獨立 Token。',
                 '先点手机输入框，再在此输入文字': '先點手機輸入框，再在此輸入文字',
+                '点击输入框，在此输入文字': '點擊輸入框，在此輸入文字',
                 '粘贴 http(s) 链接': '貼上 http(s) 連結',
                 '文件名，例如 通知.txt': '檔名，例如 通知.txt',
                 '把要推送的文字、清单或命令内容粘贴到这里...': '把要推送的文字、清單或指令內容貼到這裡...',
@@ -1846,6 +2007,11 @@
                 '一次拉齐所有在线设备的关键信息，按项目并排对比。点任意一块看完整明细。': '一次拉齊所有線上裝置的關鍵資訊，依項目並排對比。點任一塊看完整明細。',
                 '跟随上方勾选设备；可单独点一台，也可批量调整所选设备。': '跟隨上方勾選的裝置；可單獨點一台，也可批量調整所選裝置。',
                 '图片存到 Pictures/AwAgent/Images，影片存到 Movies/AwAgent/Videos，音乐存到 Music/AwAgent/Music，文档和压缩包存到 Download/AwAgent/Files；均由手机系统下载器完成。': '圖片存到 Pictures/AwAgent/Images，視訊存到 Movies/AwAgent/Videos，音樂存到 Music/AwAgent/Music，文件和壓縮包存到 Download/AwAgent/Files；皆由手機系統下載器完成。',
+                '🖼️ 图片 → Pictures/AwAgent/Images': '🖼️ 圖片 → Pictures/AwAgent/Images',
+                '🎬 影片 → Movies/AwAgent/Videos': '🎬 視訊 → Movies/AwAgent/Videos',
+                '🎵 音乐 → Music/AwAgent/Music': '🎵 音樂 → Music/AwAgent/Music',
+                '📄 文档 / 压缩包 → Download/AwAgent/Files': '📄 文件 / 壓縮包 → Download/AwAgent/Files',
+                '均由手机系统下载器完成。': '皆由手機系統下載器完成。',
                 '每个文件右侧仍可单独选择“保存”或“直接”。App 在后台时，直接显示会转为通知。': '每個檔案右側仍可單獨選擇「儲存」或「直接」。App 在背景時，直接顯示會轉為通知。',
                 '图片存进相册，音频可直接在线播放（不占存储），视频和其他文件先下载到手机；网页交给手机浏览器。': '圖片存進相簿，音訊可直接線上播放（不占儲存），視訊和其他檔案先下載到手機；網頁交給手機瀏覽器。',
                 'MP4/MKV/MOV、PDF/Word/Excel/PPT/TXT/CSV/ZIP/APK 等；大文件请等待上传完成': 'MP4/MKV/MOV、PDF/Word/Excel/PPT/TXT/CSV/ZIP/APK 等；大檔案請等待上傳完成',
@@ -1887,7 +2053,7 @@
                 'Android版本': 'Android 版本', 'API等级': 'API 等級', '电池优化白名单': '電池最佳化白名單',
                 '通知权限': '通知權限', '打开 App 自动连接': '開啟 App 自動連線', '断线自动重连': '斷線自動重連',
                 '重启后恢复连接': '重啟後恢復連線', '系统类型': '系統類型', '厂商设置指南': '廠商設定指南',
-                '断线/重启后恢复': '斷線/重啟後恢復', '经度': '經度', '精度(米)': '精度(公尺)',
+                '断线/重启后恢复': '斷線/重啟後恢復', '纬度': '緯度', '经度': '經度', '精度(米)': '精度(公尺)',
                 '定位来源': '定位來源', '大致地址': '大致地址', '后台始终定位': '背景持續定位',
                 '定位时间': '定位時間', '地图链接': '地圖連結', '下载任务ID': '下載工作 ID', 'GPS定位': 'GPS 定位',
                 '网络定位': '網路定位', '定位总开关': '定位總開關', 'WLAN扫描辅助': 'WLAN 掃描輔助',
@@ -1911,12 +2077,25 @@
                 '请先在上方设备选择器中选择设备': '請先在上方裝置選擇器中選擇裝置',
                 '群控广播：同一手势/文本将串行发送到': '群控廣播：同一手勢/文字將依序發送到',
                 '台（比例坐标，自动适配分辨率）': '台裝置（比例座標，自動適解析度）',
-                '当前只控制投屏设备：': '目前僅控制投屏裝置：', '勾选「群控广播」可同时操作多选设备': '勾選「群控廣播」可同時操作多選裝置'
+                '当前只控制投屏设备：': '目前僅控制投屏裝置：', '勾选「群控广播」可同时操作多选设备': '勾選「群控廣播」可同時操作多選裝置',
+                '收起侧栏': '收起側欄', '振动': '震動', '响铃': '響鈴',
+                '缩小': '縮小字體', '放大': '放大字體', '重置': '重置',
+                '类型': '類型', '消息': '訊息', '裁剪图片': '裁剪圖片',
+                '🎮 触摸回控与手势': '🎮 觸控回控與手勢',
+                '在投屏画面上直接点按、长按、滑动，坐标按 0~1 比例映射到本机分辨率。需要 Android 7.0+ 并在手机端开启无障碍服务。': '在投屏畫面上直接點按、長按、滑動，座標按 0~1 比例對應到本機解析度。需 Android 7.0+ 並在手機端開啟無障礙服務。',
+                '⌨️ 远程输入与剪贴板': '⌨️ 遠端輸入與剪貼簿',
+                '向当前聚焦的输入框写入文字，直接写入失败时自动降级为剪贴板粘贴；支持把文字同步到手机剪贴板。': '寫入文字到目前聚焦的輸入框，直接寫入失敗時自動降級為剪貼簿貼上；可將文字同步到手機剪貼簿。',
+                '🔀 比例群控广播': '🔀 比例群控廣播',
+                '一次手势或一段文本按相对坐标串行广播给所选设备，自动适配不同分辨率，适合同时翻页、点同一位置、统一输入。纯面板能力，随触摸回控一起使用。': '一次手勢或一段文字依相對座標依序廣播給所選裝置，自動適配不同解析度，適合同時翻頁、點同一位置、統一輸入。純面板能力，搭配觸控回控使用。',
+                '已保存，设备端下次操作会看到「': '已儲存，裝置下次操作會看到「',
+                '账号已改为': '帳號已改為', '已下载': '已下載', '已复制详情': '已複製詳情'
             }
         };
         let currentLang = localStorage.getItem('aw_lang') || detectBrowserLang();
         let currentTheme = localStorage.getItem('aw_theme') || 'system';
         let currentAccent = localStorage.getItem('aw_accent') || 'blue';
+        let currentIconSize = localStorage.getItem('aw_iconsize') === 'large' ? 'large' : 'small';
+        let currentTint = ['off', 'soft', 'rich'].includes(localStorage.getItem('aw_tint')) ? localStorage.getItem('aw_tint') : 'soft';
         let showHistory = localStorage.getItem('aw_show_history') !== 'off';
 
         function detectBrowserLang() {
@@ -1932,7 +2111,19 @@
             const raw = String(text == null ? '' : text);
             const value = normalizeWhitespace(raw);
             if (!value || currentLang === 'zh-CN') return raw;
-            return (I18N_STRINGS[currentLang] && I18N_STRINGS[currentLang][value]) || I18N_STRINGS.en[value] || raw;
+            const lookup = (k) => (I18N_STRINGS[currentLang] && I18N_STRINGS[currentLang][k]) || I18N_STRINGS.en[k];
+            let hit = lookup(value);
+            if (hit) return hit;
+            const stripTail = (s) => s.replace(/[。：:，,！!？?；;…]+$/g, '');
+            const stripped = stripTail(value);
+            if (stripped && stripped !== value) { hit = lookup(stripped); if (hit) return hit; }
+            const lead = value.replace(/^[^一-鿿]+/, '');
+            if (lead && lead !== value) {
+                hit = lookup(lead); if (hit) return hit;
+                const leadTail = stripTail(lead);
+                if (leadTail !== lead) { hit = lookup(leadTail); if (hit) return hit; }
+            }
+            return raw;
         }
         function translateElementLabels(el) {
             if (!(el instanceof Element)) return;
@@ -1951,10 +2142,16 @@
         function applyTheme() {
             document.documentElement.dataset.theme = currentTheme;
             document.documentElement.dataset.accent = currentAccent;
+            document.documentElement.dataset.iconsize = currentIconSize;
+            document.documentElement.dataset.tint = currentTint;
             localStorage.setItem('aw_theme', currentTheme);
             localStorage.setItem('aw_accent', currentAccent);
+            localStorage.setItem('aw_iconsize', currentIconSize);
+            localStorage.setItem('aw_tint', currentTint);
             document.querySelectorAll('[data-theme-value]').forEach(btn => btn.classList.toggle('active', btn.dataset.themeValue === currentTheme));
             document.querySelectorAll('[data-accent-value]').forEach(btn => btn.classList.toggle('active', btn.dataset.accentValue === currentAccent));
+            document.querySelectorAll('[data-iconsize-value]').forEach(btn => btn.classList.toggle('active', btn.dataset.iconsizeValue === currentIconSize));
+            document.querySelectorAll('[data-tint-value]').forEach(btn => btn.classList.toggle('active', btn.dataset.tintValue === currentTint));
         }
         function translateNode(node) {
             if (!node) return;
@@ -2002,7 +2199,7 @@
             translateNode(root || document.body);
             renderLimitedTags();
             const avatarBtn = document.getElementById('avatarFileBtn');
-            if (avatarBtn) avatarBtn.textContent = t('📷 选择图片');
+            if (avatarBtn) avatarBtn.textContent = t('选择图片');
         }
         function applyAppearance() {
             applyTheme();
@@ -2010,6 +2207,8 @@
         }
         function setTheme(theme) { currentTheme = theme; applyTheme(); }
         function setAccent(accent) { currentAccent = accent; applyTheme(); }
+        function setIconSize(size) { currentIconSize = size === 'large' ? 'large' : 'small'; applyTheme(); }
+        function setTint(tint) { currentTint = ['off', 'soft', 'rich'].includes(tint) ? tint : 'soft'; applyTheme(); }
         function toggleSidebar() {
             const app = document.querySelector('.app');
             const collapsed = app.classList.toggle('collapsed');
@@ -2329,7 +2528,7 @@
             });
         }
 
-        // ==================== 资料编辑态：先点“我要修改”才可改 ====================
+        // ==================== 资料编辑态：先点“编辑资料”才可改 ====================
         let profileEditing = false;
 
         function setEditMode(on) {
@@ -2554,7 +2753,7 @@
                 const blob = await r.blob();
                 const cd = r.headers.get('Content-Disposition') || '';
                 const m = cd.match(/filename\*=UTF-8''([^;]+)/i);
-                const name = m ? decodeURIComponent(m[1]) : (kind === 'csv' ? '账号资料.csv' : 'VW-导出.zip');
+                const name = m ? decodeURIComponent(m[1]) : (kind === 'csv' ? '账号资料.csv' : 'AW-导出.zip');
                 const savedByShell = await shellSaveBlob(blob, name);
                 if (!savedByShell) {
                     const url = URL.createObjectURL(blob);
@@ -2576,11 +2775,105 @@
             avatarFileInput.addEventListener('change', () => {
                 const f = avatarFileInput.files && avatarFileInput.files[0];
                 if (!f) return;
-                if (f.size > 200 * 1024) { showToast('图片超过 200KB，请压缩后再传', 'error'); return; }
-                const reader = new FileReader();
-                reader.onload = () => { currentAvatar = reader.result; renderAvatar(currentAvatar); markAvatarChip(); };
-                reader.readAsDataURL(f);
+                if (!/^image\//.test(f.type)) { showToast('请选择图片文件', 'error'); avatarFileInput.value = ''; return; }
+                openCrop(f);
             });
+        }
+
+        // ==================== 头像裁剪 ====================
+        const CROP_STAGE = 280;
+        let cropState = { img: null, natW: 0, natH: 0, baseFit: 1, scale: 1, x: 0, y: 0 };
+        let cropDrag = null;
+
+        function openCrop(file) {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                cropState.img = img;
+                cropState.natW = img.naturalWidth;
+                cropState.natH = img.naturalHeight;
+                cropState.baseFit = CROP_STAGE / Math.max(img.naturalWidth, img.naturalHeight);
+                cropState.scale = 1; cropState.x = 0; cropState.y = 0;
+                document.getElementById('cropImg').src = url;
+                document.getElementById('cropRange').value = 1;
+                document.getElementById('cropModal').classList.add('show');
+                applyCropTransform();
+                bindCropDrag();
+            };
+            img.onerror = () => { showToast('图片读取失败', 'error'); URL.revokeObjectURL(url); };
+            img.src = url;
+        }
+
+        function applyCropTransform() {
+            if (!cropState.img) return;
+            const k = cropState.baseFit * cropState.scale;
+            const dispW = cropState.natW * k, dispH = cropState.natH * k;
+            cropState.x = Math.min(Math.max(cropState.x, (CROP_STAGE - dispW) / 2), (dispW - CROP_STAGE) / 2);
+            cropState.y = Math.min(Math.max(cropState.y, (CROP_STAGE - dispH) / 2), (dispH - CROP_STAGE) / 2);
+            const cimg = document.getElementById('cropImg');
+            cimg.style.width = dispW + 'px';
+            cimg.style.height = dispH + 'px';
+            cimg.style.transform = `translate(-50%, -50%) translate(${cropState.x}px, ${cropState.y}px)`;
+        }
+
+        function bindCropDrag() {
+            const stage = document.getElementById('cropStage');
+            stage.onpointerdown = (e) => {
+                cropDrag = { px: e.clientX, py: e.clientY, ox: cropState.x, oy: cropState.y };
+                stage.setPointerCapture(e.pointerId);
+            };
+            stage.onpointermove = (e) => {
+                if (!cropDrag) return;
+                cropState.x = cropDrag.ox + (e.clientX - cropDrag.px);
+                cropState.y = cropDrag.oy + (e.clientY - cropDrag.py);
+                applyCropTransform();
+            };
+            stage.onpointerup = () => { cropDrag = null; };
+            const range = document.getElementById('cropRange');
+            range.oninput = () => { cropState.scale = parseFloat(range.value); applyCropTransform(); };
+        }
+
+        function closeCrop() {
+            document.getElementById('cropModal').classList.remove('show');
+            const inp = document.getElementById('avatarFile');
+            if (inp) inp.value = '';
+        }
+
+        function dataUrlBytes(u) { const b = (u.split(',')[1] || ''); return Math.floor(b.length * 3 / 4); }
+
+        function exportAvatar(canvas) {
+            let q = 0.9, size = canvas.width;
+            let url = canvas.toDataURL('image/jpeg', q);
+            while (dataUrlBytes(url) > 1024 * 1024 && q > 0.4) { q -= 0.15; url = canvas.toDataURL('image/jpeg', q); }
+            while (dataUrlBytes(url) > 1024 * 1024 && size > 128) {
+                size = Math.round(size * 0.8);
+                const c2 = document.createElement('canvas');
+                c2.width = size; c2.height = size;
+                c2.getContext('2d').drawImage(canvas, 0, 0, size, size);
+                url = c2.toDataURL('image/jpeg', q);
+            }
+            return url;
+        }
+
+        function confirmCrop() {
+            const s = cropState;
+            if (!s.img) return;
+            const k = s.baseFit * s.scale;
+            const sx = (0 - (CROP_STAGE / 2 + s.x)) / k + s.natW / 2;
+            const sy = (0 - (CROP_STAGE / 2 + s.y)) / k + s.natH / 2;
+            const sw = CROP_STAGE / k, sh = CROP_STAGE / k;
+            const cx = Math.max(0, sx), cy = Math.max(0, sy);
+            const cw = Math.min(sw, s.natW - cx), ch = Math.min(sh, s.natH - cy);
+            const out = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = out; canvas.height = out;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out, out);
+            ctx.drawImage(s.img, cx, cy, cw, ch, 0, 0, out, out);
+            currentAvatar = exportAvatar(canvas);
+            renderAvatar(currentAvatar);
+            markAvatarChip();
+            closeCrop();
         }
 
         // ==================== WebSocket 连接 ====================
@@ -2757,6 +3050,18 @@
                     const success = resultData.success !== false;
                     const meta = pendingCommands[msg.command_id] || {};
                     const commandName = meta.command || msg.command || 'unknown';
+
+                    // 截屏成功：把抓回的单帧直接显示到投屏画面区，不再弹窗
+                    if (commandName === 'screenshot' && resultData.data) {
+                        applyScreenFrame({
+                            device_id: screenTarget,
+                            data: resultData.data,
+                            width: resultData.width,
+                            height: resultData.height
+                        });
+                        showToast(t('已截屏'), 'success');
+                    }
+
                     const summary = summarizeResult(commandName, resultData);
                     addLog(success ? 'success' : 'warning', msg.device_id,
                         `${commandName}: ${summary}`);
@@ -3017,6 +3322,11 @@
             if (selectedDevices.size === 1) return Array.from(selectedDevices)[0];
             if (selectedDevices.size === 0 && devices.size === 1) return Array.from(devices)[0];
             return null;
+        }
+
+        // 系统导航（返回/桌面/最近任务）属于单机按键：优先当前投屏设备，其次唯一选中/唯一在线设备，不做群控广播。
+        function navTarget() {
+            return screenTarget || getSingleTarget();
         }
 
         function firstControlTarget() {
@@ -3558,7 +3868,7 @@
             {
                 id: 'aw_input',
                 name: '⌨️ 远程输入与剪贴板',
-                desc: '向当前聚焦的输入框写入文字，直接写入失败时自动降级为剪贴板粘贴；支持把文字同步到手机剪贴板。Android 10+ 后台读取剪贴板可能被系统拦截。',
+                desc: '向当前聚焦的输入框写入文字，直接写入失败时自动降级为剪贴板粘贴；支持把文字同步到手机剪贴板。',
                 cap: 'aw_input',
                 page: 'screen'
             },
@@ -3806,7 +4116,7 @@
 
         /** 群控开关打开时跟随全局多选；否则只作用于当前投屏设备 */
         function gestureTargets() {
-            const group = document.getElementById('groupGestureToggle')?.checked;
+            const group = (document.getElementById('groupGestureToggle') || {}).checked;
             if (group) return getTargetDevices();
             return screenTarget ? [screenTarget] : [];
         }
@@ -3814,7 +4124,7 @@
         function updateScreenControlHint() {
             const el = document.getElementById('screenControlHint');
             if (!el) return;
-            const group = document.getElementById('groupGestureToggle')?.checked;
+            const group = (document.getElementById('groupGestureToggle') || {}).checked;
             if (group) {
                 const targets = getTargetDevices();
                 el.textContent = targets.length
@@ -3869,7 +4179,7 @@
                 showToast('请先选择投屏设备（群控时请在上方选择多台）', 'warning');
                 return;
             }
-            const group = document.getElementById('groupGestureToggle')?.checked;
+            const group = (document.getElementById('groupGestureToggle') || {}).checked;
             if (!group) {
                 const img = document.getElementById('screenImg');
                 const live = img && img.classList.contains('live');
@@ -3963,14 +4273,19 @@
             layer.addEventListener('pointerup', finish);
             layer.addEventListener('pointercancel', () => { gesture = null; });
 
-            document.getElementById('touchControlToggle')?.addEventListener('change', setTouchLayerActive);
-            document.getElementById('groupGestureToggle')?.addEventListener('change', updateScreenControlHint);
+            const _touchT = document.getElementById('touchControlToggle'); if (_touchT) _touchT.addEventListener('change', setTouchLayerActive);
+            const _groupT = document.getElementById('groupGestureToggle'); if (_groupT) _groupT.addEventListener('change', updateScreenControlHint);
             updateScreenControlHint();
+        }
+
+        function clearAwText() {
+            const input = document.getElementById('awTextInput');
+            if (input) { input.value = ''; input.focus(); }
         }
 
         async function sendAwText() {
             const input = document.getElementById('awTextInput');
-            const text = input?.value || '';
+            const text = input ? input.value || '' : '';
             if (!text) {
                 showToast('请先输入要发送的文字', 'warning');
                 return;
@@ -3980,7 +4295,7 @@
                 showToast('请先选择投屏设备（群控时在上方选择多台）', 'warning');
                 return;
             }
-            const group = document.getElementById('groupGestureToggle')?.checked;
+            const group = (document.getElementById('groupGestureToggle') || {}).checked;
             if (!group || targets.length === 1) {
                 sendCommand('input_text', { text }, targets[0]);
                 return;
@@ -3996,14 +4311,14 @@
 
         async function pushClipboard() {
             const input = document.getElementById('awTextInput');
-            const text = input?.value || '';
+            const text = input ? input.value || '' : '';
             if (!text) {
                 showToast('输入框为空：这里的文字会被写入手机剪贴板', 'warning');
                 return;
             }
             const targets = gestureTargets();
             if (!targets.length) return;
-            const group = document.getElementById('groupGestureToggle')?.checked;
+            const group = (document.getElementById('groupGestureToggle') || {}).checked;
             if (!group || targets.length === 1) {
                 sendCommand('clipboard_set', { text }, targets[0]);
                 return;
@@ -4015,26 +4330,6 @@
                 await new Promise(res => setTimeout(res, 60));
             }
             showToast(failed ? `${failed}/${targets.length} 台写入失败` : `剪贴板已同步到 ${targets.length} 台`, failed ? 'warning' : 'success');
-        }
-
-        async function pullClipboard() {
-            let target = screenTarget;
-            const group = document.getElementById('groupGestureToggle')?.checked;
-            if ((!target || group) && getSingleTarget()) target = getSingleTarget();
-            if (!target) {
-                showToast('读取剪贴板请选择单台设备', 'warning');
-                return;
-            }
-            showToast('正在读取剪贴板…', 'info');
-            const r = await sendAwaitDeviceCommand(target, 'clipboard_get', {}, 5000);
-            if (r && r.success !== false) {
-                const text = r.text || '';
-                const input = document.getElementById('awTextInput');
-                if (input) input.value = text;
-                showToast(text ? '已填入输入框' : (r.message || '剪贴板为空，或被系统限制读取'), text ? 'success' : 'warning');
-            } else {
-                showToast(r?.message || '读取失败', 'error');
-            }
         }
 
         function viewDeviceDetails(deviceId) {
@@ -4178,12 +4473,6 @@
                 if (slider && document.activeElement !== slider) slider.value = percent;
                 if (label) label.textContent = percent + '%';
             }
-            if (commandName === 'get_brightness' || commandName === 'set_brightness') {
-                const slider = document.getElementById('inlineBrightnessSlider');
-                const label = document.getElementById('inlineBrightnessValue');
-                if (slider && document.activeElement !== slider) slider.value = percent;
-                if (label) label.textContent = percent + '%';
-            }
         }
 
         function paintRange(el) {
@@ -4212,7 +4501,6 @@
                 });
             };
             bind('inlineVolumeSlider', 'inlineVolumeValue', 'set_volume');
-            bind('inlineBrightnessSlider', 'inlineBrightnessValue', 'set_brightness');
         }
 
         function refreshInlineSliders(kind = 'all') {
@@ -4224,20 +4512,11 @@
             if (kind === 'volume' || kind === 'all') {
                 sendCommand('get_volume', {}, target, { silent: true });
             }
-            if (kind === 'brightness' || kind === 'all') {
-                sendCommand('get_brightness', {}, target, { silent: true });
-            }
         }
 
         function applyResultToOpenModal(commandName, data) {
             if (!currentCmd) return;
             if ((commandName === 'get_volume' || commandName === 'set_volume') && currentCmd.command === 'set_volume' && data.percent != null) {
-                const el = document.getElementById('field_percent');
-                const val = document.getElementById('val_percent');
-                if (el) el.value = data.percent;
-                if (val) val.textContent = data.percent + '%';
-            }
-            if ((commandName === 'get_brightness' || commandName === 'set_brightness') && currentCmd.command === 'set_brightness' && data.percent != null) {
                 const el = document.getElementById('field_percent');
                 const val = document.getElementById('val_percent');
                 if (el) el.value = data.percent;
@@ -4326,13 +4605,13 @@
             if (!data) return '无返回数据';
             if (data.message && (data.success === false || data.limited)) return data.message;
             if (command === 'get_volume' || command === 'set_volume') {
-                return `音量 ${data.current ?? '-'}/${data.max ?? '-'}（${data.percent ?? '-'}%）`;
+                return `音量 ${data.current != null ? data.current : '-'}/${data.max != null ? data.max : '-'}（${data.percent != null ? data.percent : '-'}%）`;
             }
             if (command === 'get_brightness' || command === 'set_brightness') {
-                return `亮度 ${data.current ?? '-'}/255（${data.percent ?? '-'}%）`;
+                return `亮度 ${data.current != null ? data.current : '-'}/255（${data.percent != null ? data.percent : '-'}%）`;
             }
             if (command === 'get_network') return data.summary || data.ssid || data.type || '已返回';
-            if (command === 'get_installed_apps') return `共 ${data.count ?? (data.apps || []).length} 个应用`;
+            if (command === 'get_installed_apps') return `共 ${data.count != null ? data.count : (data.apps || []).length} 个应用`;
             if (command === 'get_device_info') return `${data.brand || ''} ${data.model || ''} · Android ${data.android_version || ''}`;
             if (command === 'get_keepalive_status') {
                 const missing = [];
@@ -4340,7 +4619,7 @@
                 if (!data.battery_optimization_ignored) missing.push('电池白名单');
                 return missing.length ? `建议处理：${missing.join('、')}；自启动需在手机上确认` : '基础权限正常，自启动仍需按厂商指南确认';
             }
-            if (command === 'get_location') return data.address || `纬度 ${data.latitude ?? '-'}，经度 ${data.longitude ?? '-'}（精度约 ${data.accuracy_m ?? '-'} 米）`;
+            if (command === 'get_location') return data.address || `纬度 ${data.latitude != null ? data.latitude : '-'}，经度 ${data.longitude != null ? data.longitude : '-'}（精度约 ${data.accuracy_m != null ? data.accuracy_m : '-'} 米）`;
             if (data.message) return data.message;
             return data.success === false ? '失败' : '完成';
         }
@@ -4361,7 +4640,7 @@
                             <div style="color:var(--text-secondary);font-size:13px;line-height:1.7">
                                 纬度：${escapeHtml(data.latitude)}<br>
                                 经度：${escapeHtml(data.longitude)}<br>
-                                精度：约 ${escapeHtml(data.accuracy_m ?? '-')} 米 · 来源：${escapeHtml(data.provider || '-')}<br>
+                                精度：约 ${escapeHtml(data.accuracy_m != null ? data.accuracy_m : '-')} 米 · 来源：${escapeHtml(data.provider || '-')}<br>
                                 定位时间：${data.location_age_ms != null ? `${Math.max(0, Math.round(Number(data.location_age_ms) / 1000))} 秒前` : (data.is_fresh ? '较新' : '可能为缓存位置')}
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -4386,7 +4665,7 @@
                 lastApps = data.apps;
                 body.innerHTML = `
                     <div style="margin-bottom:8px;color:var(--text-secondary);font-size:13px">
-                        共 ${data.count ?? lastApps.length} 个应用，可按名称或包名筛选；点“复制包名”后粘贴到启动/停止输入框。
+                        共 ${data.count != null ? data.count : lastApps.length} 个应用，可按名称或包名筛选；点“复制包名”后粘贴到启动/停止输入框。
                     </div>
                     <input class="app-filter" id="appFilter" placeholder="筛选应用名称或包名...">
                     <div id="appList"></div>`;
@@ -4458,15 +4737,15 @@
         }
 
         function escapeHtml(str) {
-            return String(str ?? '').replace(/[&<>"']/g, ch => ({
+            return String(str != null ? str : '').replace(/[&<>"']/g, ch => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[ch]));
         }
 
         function apiErrorMessage(data, fallback = '操作失败') {
-            const detail = data?.detail;
+            const detail = data ? data.detail : undefined;
             if (detail && typeof detail === 'object') return detail.message || fallback;
-            return detail || data?.message || fallback;
+            return detail || (data ? data.message : undefined) || fallback;
         }
 
         async function copyText(text) {
@@ -4523,7 +4802,7 @@
         }
 
         function setRingerMode(mode, btn) {
-            document.querySelectorAll('.segmented button').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.ringer-group button').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
             sendCommand('set_ringer_mode', { mode });
         }
@@ -4910,24 +5189,33 @@
         ['touchend', 'touchmove', 'touchcancel'].forEach(ev =>
             document.addEventListener(ev, () => clearTimeout(detailPressTimer), { passive: true }));
 
+        const logTypeColors = { success: 'var(--success)', error: 'var(--danger)', warning: 'var(--warning)', info: 'var(--primary)' };
+        function logEntryHtml(l) {
+            return `<tr>
+                <td class="c-nowrap" style="font-family:monospace;color:var(--text-secondary)">${l.time}</td>
+                <td class="c-nowrap" style="color:${logTypeColors[l.type]};font-weight:600">[${l.type.toUpperCase()}]</td>
+                <td class="c-nowrap" style="color:var(--primary);font-weight:600">${t(l.device)}</td>
+                <td class="log-msg">${t(l.message)}</td>
+            </tr>`;
+        }
         function addLog(type, device, message) {
             const time = new Date().toLocaleTimeString();
-            logs.unshift({ time, type, device, message });
+            const l = { time, type, device, message };
+            logs.unshift(l);
             if (logs.length > 200) logs.pop();
-            renderLogs();
+            const panel = document.getElementById('logPanel');
+            if (!panel) return;
+            const empty = panel.querySelector('.empty-state');
+            if (empty) empty.remove();
+            panel.insertAdjacentHTML('afterbegin', logEntryHtml(l));
+            while (panel.children.length > 200) panel.lastElementChild.remove();
         }
-        
+
         function renderLogs() {
             const panel = document.getElementById('logPanel');
-            const typeColors = { success: 'var(--success)', error: 'var(--danger)', warning: 'var(--warning)', info: 'var(--primary)' };
-            panel.innerHTML = logs.map(l => `
-                <div class="log-entry">
-                    <span class="log-time">${l.time}</span>
-                    <span class="log-device" style="color:${typeColors[l.type]}">[${l.type.toUpperCase()}]</span>
-                    <span class="log-device">${t(l.device)}</span>
-                    <span class="log-msg">${t(l.message)}</span>
-                </div>
-            `).join('');
+            if (!panel) return;
+            panel.innerHTML = logs.length ? logs.map(logEntryHtml).join('')
+                : '<tr><td colspan="4" class="empty-state" style="padding:30px;color:var(--text-secondary)"><p>暂无操作记录</p></td></tr>';
         }
         
         function clearLogs() {
@@ -4938,10 +5226,10 @@
         function escapeHtml(value) {
             if (value === null || value === undefined) return '';
             return String(value)
-                .replaceAll('&', '&amp;')
-                .replaceAll('<', '&lt;')
-                .replaceAll('>', '&gt;')
-                .replaceAll('"', '&quot;');
+                .split('&').join('&amp;')
+                .split('<').join('&lt;')
+                .split('>').join('&gt;')
+                .split('"').join('&quot;');
         }
 
         function prettyJson(value) {
@@ -5115,15 +5403,15 @@
                 ].filter(Boolean).join(' · ');
                 const eventRows = events.map(e => `
                     <tr>
-                        <td class="c-nowrap">${escapeHtml(historyTime(e.ts))}</td>
-                        <td class="c-nowrap"><b>${escapeHtml(e.event)}</b><br><span style="color:var(--text-secondary)">${escapeHtml(e.level || '')}</span></td>
+                        <td class="cell-detail" title="${escapeHtml(historyTime(e.ts))}">${escapeHtml(historyTime(e.ts))}</td>
+                        <td class="cell-detail" title="${escapeHtml(e.event || '')}"><b>${escapeHtml(e.event)}</b><br><span style="color:var(--text-secondary)">${escapeHtml(e.level || '')}</span></td>
                         <td class="cell-detail" title="${escapeHtml(JSON.stringify(e.detail || {}))}">${prettyJson(e.detail)}</td>
                     </tr>`).join('');
                 const commandRows = commands.map(c => {
                     const detail = c.error || c.result || c.command || {};
                     return `<tr>
-                        <td class="c-nowrap">${escapeHtml(historyTime(c.created_at))}</td>
-                        <td class="c-nowrap">${escapeHtml(c.command?.command || '')}</td>
+                        <td class="cell-detail" title="${escapeHtml(historyTime(c.created_at))}">${escapeHtml(historyTime(c.created_at))}</td>
+                        <td class="cell-detail" title="${escapeHtml((c.command ? c.command.command : ''))}">${escapeHtml((c.command ? c.command.command : ''))}</td>
                         <td class="c-nowrap">${escapeHtml(c.status)}</td>
                         <td class="c-nowrap">${escapeHtml(c.attempts)}</td>
                         <td class="cell-detail" title="${escapeHtml(typeof detail === 'string' ? detail : JSON.stringify(detail))}">${prettyJson(detail)}</td>
@@ -5145,6 +5433,56 @@
             }
         }
 
+        const AUDIT_PAGE = 25;
+        let auditCache = { events: [], commands: [] };
+        let auditShown = AUDIT_PAGE;
+
+        function auditEventRowHtml(e) {
+            return `<tr>
+                <td class="cell-detail" title="${escapeHtml((e.ts || '').replace('T', ' '))}">${escapeHtml((e.ts || '').replace('T', ' '))}</td>
+                <td class="cell-detail" title="${escapeHtml(e.device_id || '-')}">${escapeHtml(e.device_id || '-')}</td>
+                <td class="cell-detail" title="${escapeHtml(e.event || '')}"><b>${escapeHtml(e.event)}</b><br><span style="color:var(--text-secondary)">${escapeHtml(e.level || '')}</span></td>
+                <td class="c-nowrap" style="font-size:11px">${escapeHtml(e.command_id || '')}</td>
+                <td class="cell-detail" title="${escapeHtml(JSON.stringify(e.detail || {}))}">${prettyJson(e.detail)}</td>
+            </tr>`;
+        }
+        function auditCommandRowHtml(c) {
+            const detail = c.error || c.result || c.command || {};
+            const color = ({ succeeded:'var(--success)', delivered:'var(--primary)', acked:'var(--warning)', failed:'var(--danger)', offline:'var(--text-secondary)', timeout:'var(--danger)' })[c.status] || 'var(--text)';
+            return `<tr>
+                <td class="cell-detail" title="${escapeHtml((c.created_at || '').replace('T', ' '))}">${escapeHtml((c.created_at || '').replace('T', ' '))}</td>
+                <td class="cell-detail" title="${escapeHtml(c.device_id || '')}">${escapeHtml(c.device_id)}</td>
+                <td class="cell-detail" title="${escapeHtml((c.command ? c.command.command : ''))}">${escapeHtml((c.command ? c.command.command : ''))}</td>
+                <td class="c-nowrap" style="color:${color};font-weight:600">${escapeHtml(c.status)}</td>
+                <td class="c-nowrap">${escapeHtml(c.attempts)}</td>
+                <td class="cell-detail" title="${escapeHtml(typeof detail === 'string' ? detail : JSON.stringify(detail))}">${prettyJson(detail)}</td>
+            </tr>`;
+        }
+
+        function renderAuditRows() {
+            const eventBody = document.getElementById('auditEventBody');
+            const commandBody = document.getElementById('auditCommandBody');
+            const ev = auditCache.events.slice(0, auditShown);
+            const cm = auditCache.commands.slice(0, auditShown);
+            const evMore = auditCache.events.length > auditShown;
+            const cmMore = auditCache.commands.length > auditShown;
+            eventBody.innerHTML = auditCache.events.length
+                ? ev.map(auditEventRowHtml).join('') + (evMore ? `<tr><td colspan="5" style="text-align:center"><button class="btn btn-secondary" style="padding:6px 14px" title="${auditCache.events.length - auditShown} 条" onclick="loadMoreAudit()">${t('加载更多')} ▾</button></td></tr>` : '')
+                : '<tr><td colspan="5" style="color:var(--text-secondary)">暂无审计事件</td></tr>';
+            commandBody.innerHTML = auditCache.commands.length
+                ? cm.map(auditCommandRowHtml).join('') + (cmMore ? `<tr><td colspan="6" style="text-align:center"><button class="btn btn-secondary" style="padding:6px 14px" title="${auditCache.commands.length - auditShown} 条" onclick="loadMoreAudit()">${t('加载更多')} ▾</button></td></tr>` : '')
+                : '<tr><td colspan="6" style="color:var(--text-secondary)">暂无命令记录</td></tr>';
+            armDetailCells(eventBody);
+            armDetailCells(commandBody);
+            translateNode(eventBody);
+            translateNode(commandBody);
+        }
+
+        function loadMoreAudit() {
+            auditShown += AUDIT_PAGE;
+            renderAuditRows();
+        }
+
         async function loadAudit() {
             const eventBody = document.getElementById('auditEventBody');
             const commandBody = document.getElementById('auditCommandBody');
@@ -5153,34 +5491,13 @@
                 const resp = await fetch(`/api/audit?limit=120&token=${encodeURIComponent(authToken)}`);
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
                 const data = await resp.json();
-                const events = data.events || [];
-                const commands = data.commands || [];
-                eventBody.innerHTML = events.length ? events.map(e => `
-                    <tr>
-                        <td class="c-nowrap">${escapeHtml((e.ts || '').replace('T', ' '))}</td>
-                        <td class="c-nowrap">${escapeHtml(e.device_id || '-')}</td>
-                        <td class="c-nowrap"><b>${escapeHtml(e.event)}</b><br><span style="color:var(--text-secondary)">${escapeHtml(e.level || '')}</span></td>
-                        <td class="c-nowrap" style="font-size:11px">${escapeHtml(e.command_id || '')}</td>
-                        <td class="cell-detail" title="${escapeHtml(JSON.stringify(e.detail || {}))}">${prettyJson(e.detail)}</td>
-                    </tr>`).join('') : '<tr><td colspan="5" style="color:var(--text-secondary)">暂无审计事件</td></tr>';
-                commandBody.innerHTML = commands.length ? commands.map(c => {
-                    const detail = c.error || c.result || c.command || {};
-                    const color = ({ succeeded:'var(--success)', delivered:'var(--primary)', acked:'var(--warning)', failed:'var(--danger)', offline:'var(--text-secondary)', timeout:'var(--danger)' })[c.status] || 'var(--text)';
-                    return `<tr>
-                        <td class="c-nowrap">${escapeHtml((c.created_at || '').replace('T', ' '))}</td>
-                        <td class="c-nowrap">${escapeHtml(c.device_id)}</td>
-                        <td class="c-nowrap">${escapeHtml(c.command?.command || '')}</td>
-                        <td class="c-nowrap" style="color:${color};font-weight:600">${escapeHtml(c.status)}</td>
-                        <td class="c-nowrap">${escapeHtml(c.attempts)}</td>
-                        <td class="cell-detail" title="${escapeHtml(typeof detail === 'string' ? detail : JSON.stringify(detail))}">${prettyJson(detail)}</td>
-                    </tr>`;
-                }).join('') : '<tr><td colspan="6" style="color:var(--text-secondary)">暂无命令记录</td></tr>';
-                armDetailCells();
+                auditCache.events = data.events || [];
+                auditCache.commands = data.commands || [];
+                auditShown = AUDIT_PAGE;
+                renderAuditRows();
             } catch (e) {
                 eventBody.innerHTML = `<tr><td colspan="5" style="color:var(--danger)">审计加载失败：${escapeHtml(e.message)}</td></tr>`;
             }
-            translateNode(eventBody);
-            translateNode(commandBody);
         }
 
         // ==================== Toast 通知 ====================
@@ -5198,6 +5515,12 @@
         });
         document.querySelectorAll('[data-accent-value]').forEach(btn => {
             btn.addEventListener('click', () => setAccent(btn.dataset.accentValue));
+        });
+        document.querySelectorAll('[data-iconsize-value]').forEach(btn => {
+            btn.addEventListener('click', () => setIconSize(btn.dataset.iconsizeValue));
+        });
+        document.querySelectorAll('[data-tint-value]').forEach(btn => {
+            btn.addEventListener('click', () => setTint(btn.dataset.tintValue));
         });
         const langSelectEl = document.getElementById('langSelect');
         if (langSelectEl) langSelectEl.addEventListener('change', () => setLang(langSelectEl.value));
@@ -5238,12 +5561,39 @@
         const pushModeSelect = document.getElementById('pushDefaultMode');
         if (pushModeSelect) {
             pushModeSelect.value = pushDefaultMode;
+            const pushModeBtn = document.getElementById('pushModeBtn');
+            const pushModeMenu = document.getElementById('pushModeMenu');
+            const pushModeLabel = document.getElementById('pushModeLabel');
+            const pushModeWrap = document.getElementById('pushModeSelectWrap');
+            function syncPushModeLabel() {
+                if (!pushModeLabel || !pushModeSelect) return;
+                const opt = pushModeSelect.options[pushModeSelect.selectedIndex];
+                pushModeLabel.textContent = opt ? opt.textContent : '';
+            }
             pushModeSelect.addEventListener('change', () => {
                 pushDefaultMode = pushModeSelect.value === 'direct' ? 'direct' : 'save';
                 localStorage.setItem('aw_push_default_mode', pushDefaultMode);
+                syncPushModeLabel();
+                if (pushModeMenu) pushModeMenu.classList.remove('open');
                 loadImages();
                 loadFiles();
             });
+            if (pushModeBtn && pushModeMenu) {
+                pushModeBtn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    pushModeMenu.classList.toggle('open');
+                });
+                pushModeMenu.querySelectorAll('.inline-select-opt').forEach(opt => {
+                    opt.addEventListener('click', () => {
+                        pushModeSelect.value = opt.dataset.value;
+                        pushModeSelect.dispatchEvent(new Event('change'));
+                    });
+                });
+                document.addEventListener('click', e => {
+                    if (pushModeWrap && !pushModeWrap.contains(e.target)) pushModeMenu.classList.remove('open');
+                });
+            }
+            syncPushModeLabel();
         }
 
         const imageZone = document.getElementById('imageUploadZone');

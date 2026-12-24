@@ -21,6 +21,9 @@ class AwAccessibilityService : AccessibilityService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    /** 上次自动确认录屏弹窗的时间戳，避免事件风暴里重复点 */
+    private var lastAutoConfirmMs = 0L
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -35,7 +38,78 @@ class AwAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // 全局动作、手势注入和文本设置都由面板命令主动触发，这里不处理事件流。
+        // 全局动作、手势注入和文本设置都由面板命令主动触发；
+        // 这里只在系统弹出 MediaProjection 录屏授权框时，自动点掉确认按钮（无 root 免手动）。
+        autoConfirmProjectionIfPresent()
+    }
+
+    /**
+     * 识别系统 MediaProjection 授权弹窗并自动点击「开始/允许」。
+     * 仅在 systemui 窗口、且文案确属录屏授权时才动作，避免误点其他系统对话框。
+     */
+    private fun autoConfirmProjectionIfPresent() {
+        mainHandler.post {
+            try {
+                val root = rootInActiveWindow ?: return@post
+                val pkg = root.packageName?.toString() ?: ""
+                if (pkg != "com.android.systemui") return@post
+                if (!looksLikeProjectionDialog(root)) return@post
+                val now = System.currentTimeMillis()
+                if (now - lastAutoConfirmMs < 3_000L) return@post
+                val button = findConfirmButton(root) ?: return@post
+                lastAutoConfirmMs = now
+                val clicked = button.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                Log.i(TAG, "auto-confirmed projection dialog, clicked=$clicked")
+            } catch (e: Exception) {
+                Log.w(TAG, "auto confirm failed: ${e.message}")
+            }
+        }
+    }
+
+    private fun looksLikeProjectionDialog(root: AccessibilityNodeInfo): Boolean {
+        val texts = collectTexts(root)
+        return texts.any { t ->
+            t.contains("截取您的屏幕") || t.contains("截取屏幕") ||
+                t.contains("录制") || t.contains("录屏") ||
+                t.contains("screen") || t.contains("record") ||
+                t.contains("screen recording")
+        }
+    }
+
+    private fun findConfirmButton(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        // 标准 AlertDialog 确认按钮文案为「立即开始/允许」；排除取消/关闭类按钮。
+        return findNode(root) { node ->
+            if (!node.isClickable) return@findNode false
+            val t = node.text?.toString() ?: return@findNode false
+            CONFIRM_WORDS.any { t.contains(it) } && !CANCEL_WORDS.any { t.contains(it) }
+        }
+    }
+
+    private fun collectTexts(root: AccessibilityNodeInfo): List<String> {
+        val out = ArrayList<String>()
+        fun walk(node: AccessibilityNodeInfo?) {
+            if (node == null) return
+            node.text?.let { if (it.isNotBlank()) out.add(it.toString()) }
+            for (i in 0 until node.childCount) walk(node.getChild(i))
+        }
+        walk(root)
+        return out
+    }
+
+    private fun findNode(
+        root: AccessibilityNodeInfo,
+        pred: (AccessibilityNodeInfo) -> Boolean
+    ): AccessibilityNodeInfo? {
+        fun walk(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null) return null
+            if (pred(node)) return node
+            for (i in 0 until node.childCount) {
+                val hit = walk(node.getChild(i))
+                if (hit != null) return hit
+            }
+            return null
+        }
+        return walk(root)
     }
 
     override fun onInterrupt() {}
@@ -48,6 +122,15 @@ class AwAccessibilityService : AccessibilityService() {
     companion object {
         @Volatile
         private var instance: AwAccessibilityService? = null
+
+        /** 确认按钮文案（中/繁中/英兜底） */
+        private val CONFIRM_WORDS = listOf(
+            "立即开始", "开始录制", "开始", "允许录制", "允许", "继续",
+            "立即開始", "開始", "允許",
+            "Start now", "Allow recording", "Allow", "Start"
+        )
+        /** 排除：取消/关闭类按钮，避免误点 */
+        private val CANCEL_WORDS = listOf("取消", "关闭", "Cancel", "Close", "Dismiss")
 
         fun isReady(): Boolean = instance != null
 

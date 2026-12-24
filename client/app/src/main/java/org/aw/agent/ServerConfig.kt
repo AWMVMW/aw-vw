@@ -18,13 +18,13 @@ object ServerConfig {
 
     private const val DEFAULT_PORT = 8000
 
-    /** 只迁移旧版本首次安装时写入的本机回环默认值，避免误伤 adb reverse 等自定义配置。 */
+    /** 只迁移旧版本首次安装时写入的本机回环默认值（旧 8000 / 内嵌 18080、18081），避免误伤 adb reverse 等自定义配置。 */
     fun isLegacyLoopbackDefault(rawInput: String?): Boolean {
         val url = rawInput?.trim().orEmpty().trimEnd('/')
-        return url == "ws://127.0.0.1:8000" ||
-            url == "ws://localhost:8000" ||
-            url == "http://127.0.0.1:8000" ||
-            url == "http://localhost:8000"
+        val m = Regex("""(?i)^(?:ws|http)s?://(127\.0\.0\.1|localhost|0\.0\.0\.0):(\d{1,5})/?$""").matchEntire(url)
+            ?: return false
+        val port = m.groupValues[2].toIntOrNull() ?: return false
+        return port == 8000 || port == 18080 || port == 18081
     }
 
     private val HOST_PORT_REGEX = Regex(
@@ -84,12 +84,14 @@ object ServerConfig {
         return "ws://${endpoint.host}:${endpoint.wsPort}/ws/device/$encodedDeviceId?key=$encodedKey"
     }
 
-    /** 优先用设备独立 Token；token 为空时退回全局密钥，兼容未升级的服务端。 */
+    /** 优先用设备独立 Token；同时附带全局密钥作为兜底，旧 token 在新服务端失效时可回退 legacy 接入。 */
     fun deviceWsUrlAuth(rawInput: String?, deviceId: String, key: String, token: String, wsPort: Int? = null): String {
         if (token.isBlank()) return deviceWsUrl(rawInput, deviceId, key, wsPort)
         val endpoint = parse(rawInput, wsPort)
         val encodedDeviceId = URLEncoder.encode(deviceId, "UTF-8")
-        val encodedToken = URLEncoder.encode(token, "UTF-8")
-        return "ws://${endpoint.host}:${endpoint.wsPort}/ws/device/$encodedDeviceId?token=$encodedToken"
+        val query = mutableListOf<String>()
+        query += "token=" + URLEncoder.encode(token, "UTF-8")
+        if (key.isNotBlank()) query += "key=" + URLEncoder.encode(key, "UTF-8")
+        return "ws://${endpoint.host}:${endpoint.wsPort}/ws/device/$encodedDeviceId?${query.joinToString("&")}"
     }
 }

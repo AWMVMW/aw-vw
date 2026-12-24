@@ -26,8 +26,8 @@ android {
         applicationId "org.aw.agent"
         minSdk 22
         targetSdk 34
-        versionCode 88
-        versionName "1.39.2"
+        versionCode 94
+        versionName "1.40.5"
 
         buildConfigField "String", "HIDDEN_PASSCODE", "\"${hiddenPasscode}\""
         buildConfigField "String", "GITHUB_URL", "\"${githubUrl}\""

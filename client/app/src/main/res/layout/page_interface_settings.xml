@@ -2,7 +2,6 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -67,7 +66,7 @@
                     android:layout_marginEnd="14dp"
                     android:background="@drawable/bg_setting_icon"
                     android:padding="11dp"
-                    android:src="@drawable/ic_palette"
+                    android:src="@drawable/ic_color_dot"
                     android:contentDescription="@string/theme_mode" />
 
                 <TextView
@@ -169,7 +168,7 @@
                     android:layout_marginEnd="14dp"
                     android:background="@drawable/bg_setting_icon"
                     android:padding="11dp"
-                    android:src="@drawable/ic_color_dot"
+                    android:src="@drawable/ic_palette"
                     android:contentDescription="@string/accent_color" />
 
                 <TextView
@@ -182,6 +181,46 @@
 
                 <LinearLayout
                     android:id="@+id/accentPalette"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/tintRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_setting_icon"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_layers"
+                    android:contentDescription="@string/bg_tint" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/bg_tint"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:id="@+id/tintPalette"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"

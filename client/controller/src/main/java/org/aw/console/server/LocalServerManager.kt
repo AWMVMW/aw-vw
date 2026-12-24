@@ -76,6 +76,9 @@ class LocalServerManager private constructor() {
                 wsServer.start()
                 ws = wsServer
                 Log.d("AWConsole", "WS started on $actualWs")
+
+                // 周期广播 Beacon，供被控端在局域网自动发现本机
+                DiscoverBeacon.start(actualHttp, actualWs)
             } catch (e: Exception) {
                 Log.e("AWConsole", "Manager.start failed", e)
                 stop()
@@ -101,6 +104,7 @@ class LocalServerManager private constructor() {
 
     @Synchronized
     fun stop() {
+        DiscoverBeacon.stop()
         try { http?.stop() } catch (_: Exception) {}
         try { ws?.stop() } catch (_: Exception) {}
         http = null

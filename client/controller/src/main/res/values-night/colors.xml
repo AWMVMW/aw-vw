@@ -1,7 +1,11 @@
 <resources>
-    <color name="screen_bg">#1C1B1F</color>
-    <color name="text_primary">#ECECEC</color>
-    <color name="text_secondary">#B0B0B0</color>
-    <color name="card_bg">#2A292E</color>
-    <color name="divider">#3A393F</color>
+    <!-- 对齐 Web 面板深色主题：primary / primary-hover / bg / surface / surface2 / text / border -->
+    <color name="controller_primary">#3b82f6</color>
+    <color name="controller_primary_dark">#2563eb</color>
+    <color name="screen_bg">#0f172a</color>
+    <color name="text_primary">#f8fafc</color>
+    <color name="text_secondary">#94a3b8</color>
+    <color name="card_bg">#1e293b</color>
+    <color name="divider">#475569</color>
+    <color name="surface2">#334155</color>
 </resources>

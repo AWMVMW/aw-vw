@@ -45,16 +45,16 @@ object Enroll {
         else -> value
     }
 
-    fun httpBase(hostOverride: String?): String {
+    fun httpBase(hostOverride: String?, httpPort: Int = ServerConfig.HTTP_PORT): String {
         var raw = (hostOverride ?: "").trim()
         if (raw.isEmpty()) {
-            raw = "http://127.0.0.1:${ServerConfig.HTTP_PORT}"
+            raw = "http://127.0.0.1:$httpPort"
         } else if (!raw.startsWith("http", ignoreCase = true)) {
             raw = "http://$raw"
         }
         var base = raw.trimEnd('/')
         if (LOOPBACK.matches(base)) {
-            base = "http://${lanIp()}:${ServerConfig.HTTP_PORT}"
+            base = "http://${lanIp()}:$httpPort"
         }
         return base
     }

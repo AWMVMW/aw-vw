@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- 前景整体缩放到自适应安全区，并保持与主控端一致的字母位置 -->
+    <group
+        android:scaleX="0.78"
+        android:scaleY="0.78"
+        android:translateX="56.3"
+        android:translateY="47.7">
+        <path
+            android:pathData="M115,190 C146,119 272,113 382,184 C426,213 442,266 411,322"
+            android:strokeWidth="10"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0"
+                    android:startY="0"
+                    android:endX="512"
+                    android:endY="0">
+                    <item android:offset="0" android:color="#7138E8" />
+                    <item android:offset="1" android:color="#A66BFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M78,303 L217,168 L217,303"
+            android:strokeColor="#F7FAFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M260,168 L260,303 L321,245 L365,303 L445,168"
+            android:strokeColor="#F7FAFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M181,270 m-11.5,0 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0"
+            android:fillColor="#A66BFF" />
+        <path
+            android:pathData="M411,322 m-17,0 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0"
+            android:fillColor="#A66BFF" />
+    </group>
+</vector>

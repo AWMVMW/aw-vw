@@ -78,7 +78,7 @@ class AboutActivity : AppCompatActivity() {
 
     private fun createContentView(): View {
         val scroll = ScrollView(this).apply {
-            setBackgroundColor(colorBg)
+            background = AppSettings.bgDrawable(this@AboutActivity)
             isFillViewport = true
         }
         val container = LinearLayout(this).apply {

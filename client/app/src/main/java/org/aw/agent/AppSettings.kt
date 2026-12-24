@@ -2,11 +2,18 @@ package org.aw.agent
 
 import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
@@ -19,6 +26,7 @@ object AppSettings {
     private const val KEY_LANG = "app_lang"
     private const val KEY_ACCENT = "accent"
     private const val KEY_DYNAMIC = "dynamic_color"
+    private const val KEY_TINT = "bg_tint"
 
     const val THEME_SYSTEM = "system"
     const val THEME_LIGHT = "light"
@@ -30,11 +38,16 @@ object AppSettings {
     const val LANG_ZH_TW = "zh-TW"
 
     const val ACCENT_BLUE = "blue"
+    const val ACCENT_CYAN = "cyan"
     const val ACCENT_PURPLE = "purple"
     const val ACCENT_GREEN = "green"
-    const val ACCENT_ORANGE = "orange"
 
-    val ACCENTS = listOf(ACCENT_BLUE, ACCENT_PURPLE, ACCENT_GREEN, ACCENT_ORANGE)
+    val ACCENTS = listOf(ACCENT_BLUE, ACCENT_CYAN, ACCENT_PURPLE, ACCENT_GREEN)
+
+    const val TINT_OFF = "off"
+    const val TINT_SOFT = "soft"
+    const val TINT_RICH = "rich"
+    val TINTS = listOf(TINT_OFF, TINT_SOFT, TINT_RICH)
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -56,6 +69,22 @@ object AppSettings {
 
     fun setAccent(context: Context, key: String) {
         prefs(context).edit().putString(KEY_ACCENT, key).apply()
+    }
+
+    /** 背景着色档位：off 关闭 / soft 淡雅 7% / rich 稍浓 13%，比例偏淡，靠渐变出氛围 */
+    fun tint(context: Context): String {
+        val saved = prefs(context).getString(KEY_TINT, TINT_SOFT) ?: TINT_SOFT
+        return if (saved in TINTS) saved else TINT_SOFT
+    }
+
+    fun setTint(context: Context, value: String) {
+        prefs(context).edit().putString(KEY_TINT, value).apply()
+    }
+
+    private fun tintRatio(context: Context): Float = when (tint(context)) {
+        TINT_OFF -> 0f
+        TINT_RICH -> 0.13f
+        else -> 0.07f
     }
 
     /** Android 12（API 31）及以上才支持壁纸动态取色 */
@@ -102,17 +131,47 @@ object AppSettings {
     }
 
     fun primaryByKey(key: String): Int = when (key) {
+        ACCENT_CYAN -> 0xFF06B6D4.toInt()
         ACCENT_PURPLE -> 0xFF8B5CF6.toInt()
         ACCENT_GREEN -> 0xFF22C55E.toInt()
-        ACCENT_ORANGE -> 0xFFF97316.toInt()
         else -> 0xFF3B82F6.toInt()
     }
 
     fun activeByKey(key: String): Int = when (key) {
+        ACCENT_CYAN -> 0xFF22D3EE.toInt()
         ACCENT_PURPLE -> 0xFFA78BFA.toInt()
         ACCENT_GREEN -> 0xFF4ADE80.toInt()
-        ACCENT_ORANGE -> 0xFFFB923C.toInt()
         else -> 0xFF60A5FA.toInt()
+    }
+
+    /** 背景色按当前着色档位混入主色；档位关闭时返回基础色。基础色已随浅色/夜间配置取色。 */
+    private fun tinted(context: Context, @ColorRes baseRes: Int): Int {
+        val base = ContextCompat.getColor(context, baseRes)
+        val ratio = tintRatio(context)
+        if (ratio <= 0f) return base
+        return ColorUtils.blendARGB(base, accentPrimary(context), ratio)
+    }
+
+    fun bgColor(context: Context): Int = tinted(context, R.color.bg)
+    fun surfaceColor(context: Context): Int = tinted(context, R.color.surface)
+    fun surface2Color(context: Context): Int = tinted(context, R.color.surface2)
+
+    /**
+     * 页面根背景：纵向柔和渐变，顶部带一点主色氛围，底部回归基础背景色；
+     * 关闭档位时为纯色基础背景。
+     */
+    fun bgDrawable(context: Context): Drawable {
+        val base = ContextCompat.getColor(context, R.color.bg)
+        val ratio = tintRatio(context)
+        if (ratio <= 0f) return ColorDrawable(base)
+        val top = ColorUtils.blendARGB(base, accentPrimary(context), ratio)
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, base))
+    }
+
+    /** 把当前背景着色应用到 Activity 根布局（content 下第一个子 View）。 */
+    fun applyRootBackground(activity: Activity) {
+        val root = (activity.findViewById<View>(android.R.id.content) as? ViewGroup)?.getChildAt(0)
+        root?.background = bgDrawable(activity)
     }
 
     fun setTheme(context: Context, mode: String) {
@@ -174,10 +233,13 @@ object AppSettings {
         }
     }
 
-    fun wrap(context: Context): ContextWrapper {
+    fun wrap(context: Context): Context {
         val locale = resolvedLocale(context)
         val config = Configuration(context.resources.configuration)
         config.setLocale(locale)
-        return ContextWrapper(context.createConfigurationContext(config))
+        // 直接返回 createConfigurationContext 的 ContextImpl，不要再包
+        // ContextWrapper，否则 BootReceiver 实例化时系统强转 Application
+        // base 为 ContextImpl 会抛 ClassCastException。
+        return context.createConfigurationContext(config)
     }
 }

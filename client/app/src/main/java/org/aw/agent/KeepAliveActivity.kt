@@ -28,6 +28,7 @@ class KeepAliveActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_keep_alive)
+        AppSettings.applyRootBackground(this)
 
         findViewById<View>(R.id.backBtn).setOnClickListener { finish() }
         findViewById<TextView>(R.id.oemGuideText).text = KeepAliveHelper.guideText()

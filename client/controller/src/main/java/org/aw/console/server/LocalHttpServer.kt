@@ -34,6 +34,8 @@ class LocalHttpServer(
     private val wsPort: Int,
 ) : NanoHTTPD(port) {
 
+    private val httpPort: Int = port
+
     override fun serve(session: IHTTPSession): Response {
         val method = session.method
         val uri = session.uri.trimEnd('/').ifBlank { "/" }
@@ -276,13 +278,14 @@ class LocalHttpServer(
         val host = session.parms["host"]
         return when (uri) {
             "/api/enroll/info" -> {
-                val token = requireSession(resolveToken(session.parms, JSONObject())) ?: return unauthorized()
-                val base = Enroll.httpBase(host)
+                val rawToken = resolveToken(session.parms, JSONObject())
+                requireSession(rawToken) ?: return unauthorized()
+                val base = Enroll.httpBase(host, httpPort)
                 val info = JSONObject().apply {
                     put("server_http", base)
                     put("payload", Enroll.enrollPayload(base, wsPort))
                     put("console_payload", Enroll.consolePayload(base))
-                    put("qr_url", "/api/enroll/qr.png?token=${enc(token)}&host=${enc(host ?: "")}")
+                    put("qr_url", "/api/enroll/qr.png?token=${enc(rawToken ?: "")}&host=${enc(host ?: "")}")
                 }
                 json(Status.OK, info)
             }
@@ -294,7 +297,7 @@ class LocalHttpServer(
 
     private fun qrPng(session: IHTTPSession, enroll: Boolean): Response {
         requireSession(resolveToken(session.parms, JSONObject())) ?: return unauthorized()
-        val base = Enroll.httpBase(session.parms["host"])
+        val base = Enroll.httpBase(session.parms["host"], httpPort)
         val payload = if (enroll) Enroll.enrollPayload(base, wsPort) else Enroll.consolePayload(base)
         val bytes = QrCode.png(payload) ?: return json(Status.INTERNAL_ERROR, JSONObject().put("detail", "二维码生成失败"))
         return newFixedLengthResponse(Status.OK, "image/png", bytes.inputStream(), bytes.size.toLong())
@@ -485,7 +488,7 @@ class LocalHttpServer(
                 c.optString("result_json", ""),
             ))
         }
-        val readme = "VW 服务端 · 本地导出包\r\n" +
+        val readme = "AW 主控端 · 本地导出包\r\n" +
             "导出时间：$now\r\n账号：${profile.optString("username", username)}\r\n\r\n" +
             "包含文件：\r\n  账号资料.csv        账号、显示名、在线设备等\r\n" +
             "  操作摘要.csv        最近的审计事件（登录、投屏、命令等）\r\n" +
@@ -507,7 +510,7 @@ class LocalHttpServer(
                 .put("events", events.length()).put("commands", commands.length()),
             level = "info",
         )
-        return download("application/zip", zipBytes, "VW-导出-$stamp.zip")
+        return download("application/zip", zipBytes, "AW-导出-$stamp.zip")
     }
 
     private fun bomCsv(rows: List<List<String>>): ByteArray =

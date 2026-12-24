@@ -34,8 +34,8 @@ object ServerConfig {
         "🦊", "🐼", "🐯", "🐧", "🦉", "🐬", "🚀", "🛠️", "🌙", "🐨", "🦄", "🌵"
     )
 
-    /** 头像 data URL 上限（约 200KB）。 */
-    const val MAX_AVATAR_LEN = 200_000
+    /** 头像 data URL 上限（约 1MB 原图）。 */
+    const val MAX_AVATAR_LEN = 1_400_000
 
     /** 本地服务端口配置持久化（SharedPreferences）。 */
     const val PREFS_NAME = "aw_console_server"

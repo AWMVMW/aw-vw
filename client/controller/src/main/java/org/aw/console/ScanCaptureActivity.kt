@@ -17,6 +17,10 @@ import com.journeyapps.barcodescanner.CaptureActivity
  */
 class ScanCaptureActivity : CaptureActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppSettings.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -32,7 +36,7 @@ class ScanCaptureActivity : CaptureActivity() {
                 shape = GradientDrawable.OVAL
                 setColor(0x80000000.toInt())
             }
-            contentDescription = "关闭扫码"
+            contentDescription = getString(R.string.scan_close_description)
             isClickable = true
             isFocusable = true
             setOnClickListener {

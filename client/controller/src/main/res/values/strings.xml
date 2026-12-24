@@ -11,6 +11,7 @@
     <string name="server_title">服务器地址</string>
     <string name="server_local">本机内嵌服务端</string>
     <string name="local_server_title">本机 · 内嵌服务端</string>
+    <string name="info_remote_detail">远程服务端</string>
     <string name="server_add_other">其他地址…</string>
     <string name="server_scan">扫码添加服务器</string>
     <string name="scan_prompt">将含服务器地址的二维码放入框内</string>
@@ -44,7 +45,7 @@
     <string name="no_app_for_file">手机上没有能打开该类型文件的应用</string>
 
     <!-- 关于页 -->
-    <string name="about_desc">AW 主控端网页壳，用于连接 VW 服务端控制台</string>
+    <string name="about_desc">内嵌本地服务端与控制台，连接并管理安卓被控设备</string>
     <string name="about_check_update">检查更新</string>
     <string name="about_check_update_summary">从服务端检查主控端新版本</string>
     <string name="about_keepalive">后台保活</string>
@@ -73,4 +74,95 @@
     <string name="update_no_url">更新包下载地址缺失</string>
     <string name="install_failed">无法调起安装器，请到系统下载列表安装</string>
     <string name="device_info_copied">设备信息已复制</string>
+    <string name="about_crash_log">查看崩溃日志</string>
+    <string name="crash_log_empty">暂无崩溃记录</string>
+    <string name="crash_log_copied">崩溃日志已复制</string>
+    <string name="crash_log_cleared">崩溃记录已清空</string>
+    <string name="about_copy_crash">复制崩溃日志</string>
+    <string name="about_clear_crash">清空崩溃记录</string>
+
+    <!-- 壳层界面补充 -->
+    <string name="topbar_collapse_desc">折叠/展开顶栏</string>
+    <string name="file_chooser_title">选择文件</string>
+    <string name="unnamed_file">未命名文件</string>
+    <string name="feedback_chooser_title">发送问题反馈</string>
+    <string name="feedback_no_email_app">未找到邮件应用，设备信息已复制，可手动粘贴反馈</string>
+    <string name="scan_close_description">关闭扫码</string>
+    <string name="notify_channel_name">本地服务</string>
+    <string name="notify_channel_desc">内嵌本地控制面板运行通知</string>
+    <string name="notify_running_text">内嵌本地服务运行中</string>
+
+    <!-- 下载记录状态与分类 -->
+    <string name="status_queued">已加入下载</string>
+    <string name="status_success">下载完成</string>
+    <string name="status_failed">下载失败</string>
+    <string name="status_paused">已暂停，等待系统下载器继续</string>
+    <string name="status_downloading">下载中</string>
+    <string name="type_image">图片</string>
+    <string name="type_video">视频</string>
+    <string name="type_audio">音频</string>
+    <string name="type_text">文本</string>
+    <string name="type_document">文档</string>
+    <string name="type_apk">安装包</string>
+    <string name="type_archive">压缩包</string>
+    <string name="type_file">文件</string>
+
+    <!-- 设备信息与反馈 -->
+    <string name="diag_time">时间：%1$s</string>
+    <string name="diag_thread">线程：%1$s</string>
+    <string name="diag_stack">---------- 异常堆栈 ----------</string>
+    <string name="diag_app">应用：%1$s (%2$d)</string>
+    <string name="diag_channel">构建渠道：%1$s</string>
+    <string name="diag_build_time">构建时间：%1$s</string>
+    <string name="diag_git">Git 提交：%1$s</string>
+    <string name="diag_package">包名：%1$s</string>
+    <string name="diag_vendor">厂商：%1$s</string>
+    <string name="diag_model">型号：%1$s (%2$s)</string>
+    <string name="diag_system">系统：Android %1$s / API %2$d</string>
+    <string name="diag_server">服务器：%1$s</string>
+    <string name="diag_generated">生成时间：%1$s</string>
+    <string name="diag_body_intro">请描述遇到的问题、复现步骤和发生时间：</string>
+    <string name="diag_device_section">---------- 设备信息 ----------</string>
+    <string name="diag_crash_section">---------- 最近崩溃记录 ----------</string>
+    <string name="feedback_subject">AW 主控端 App 问题反馈 %1$s</string>
+
+    <!-- 关于页长文本 -->
+    <string name="meta_package">包名：%1$s</string>
+    <string name="meta_channel">构建渠道：%1$s</string>
+    <string name="meta_build_time">构建时间：%1$s</string>
+    <string name="meta_git">Git 提交：%1$s</string>
+    <string name="license_note">各项目原始版权与许可条款以对应仓库发布版本为准。</string>
+
+    <!-- 诊断与反馈（与被控端同一套命名规范） -->
+    <string name="diagnostics">诊断与日志</string>
+    <string name="diagnostics_summary">崩溃记录、运行日志打包导出</string>
+    <string name="crash_records">崩溃记录</string>
+    <string name="export_logs">导出运行日志 ZIP</string>
+    <string name="feedback">问题反馈</string>
+    <string name="feedback_summary">复制设备信息，或发送邮件并附带日志</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_summary">说明权限、服务器和本地日志边界</string>
+    <string name="license">使用协议</string>
+    <string name="third_party_license">第三方许可</string>
+    <string name="license_apache">Apache-2.0</string>
+    <string name="no_crash_records">暂无崩溃记录</string>
+    <string name="crash_records_title">崩溃记录（最近 %1$d 条）</string>
+    <string name="share_file">分享文件</string>
+    <string name="share_crash_record">分享崩溃记录</string>
+    <string name="packing_diagnostics">正在打包诊断信息…</string>
+    <string name="export_failed">导出失败：%1$s</string>
+    <string name="feedback_copy_info">复制设备信息</string>
+    <string name="feedback_email">发送邮件（自动附带 ZIP）</string>
+    <string name="preparing_log_attachment">正在准备日志附件…</string>
+    <string name="close">关闭</string>
+    <string name="diag_zip_attached">诊断日志已作为 ZIP 附件加入；如附件未带上，请在“关于 - 导出运行日志”后手动添加。</string>
+    <string name="diag_readme">本压缩包由 AW 主控端 App 导出，包含本机崩溃记录、应用运行日志和设备信息。\n不包含面板密码、登录 Cookie、连接密钥或推送文件。</string>
+    <string name="privacy_text">主控端在本机内嵌了服务端控制台，本身不接入第三方广告或统计 SDK。\n\n1. 登录态：面板账号、登录 Cookie 和本地设置保存在本机 WebView 数据与应用私有目录，清除缓存会一并移除。\n2. 连接数据：你填写的服务端地址仅保存在本机，用于打开对应控制台；应用不主动向其他服务器上报。\n3. 下载文件：从面板下载的资料（CSV/ZIP 等）保存在本机公共下载目录；下载记录仅存在本机。\n4. 反馈信息：发送邮件或复制设备信息时，只包含型号、系统版本、应用版本和服务端地址，不包含密码、Cookie 或连接密钥。\n5. 卸载应用会删除本机保存的地址、登录态与下载记录。</string>
+
+    <!-- 语言 -->
+    <string name="language">语言</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_zh_cn">简体中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_zh_tw">繁體中文</string>
 </resources>

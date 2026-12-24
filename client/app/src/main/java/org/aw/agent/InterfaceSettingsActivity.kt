@@ -2,10 +2,14 @@ package org.aw.agent
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.Typeface
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -25,11 +29,13 @@ class InterfaceSettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.page_interface_settings)
+        AppSettings.applyRootBackground(this)
 
         findViewById<View>(R.id.backBtn).setOnClickListener { finish() }
 
         findViewById<View>(R.id.themeRow).setOnClickListener { showThemeDialog() }
-        findViewById<View>(R.id.langRow).setOnClickListener { showLanguageDialog() }
+        findViewById<View>(R.id.langRow).setOnClickListener { showLanguagePopup() }
+        findViewById<View>(R.id.tintRow).setOnClickListener { cycleTint() }
 
         findViewById<SwitchCompat>(R.id.dynamicColorSwitch).apply {
             isChecked = AppSettings.dynamicColorEnabled(this@InterfaceSettingsActivity)
@@ -41,6 +47,7 @@ class InterfaceSettingsActivity : AppCompatActivity() {
         }
 
         bindAccentPalette()
+        bindTintPalette()
         refresh()
         tintDynamicSwitch()
     }
@@ -54,6 +61,7 @@ class InterfaceSettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.themeSummary).text = themeLabel()
         findViewById<TextView>(R.id.langSummary).text = languageLabel()
         updateDynamicColorUi()
+        bindTintPalette()
     }
 
     /** 动态配色开关的副标题、可用性与主色色板置灰状态同步 */
@@ -103,7 +111,7 @@ class InterfaceSettingsActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showLanguageDialog() {
+    private fun showLanguagePopup() {
         val values = listOf(AppSettings.LANG_SYSTEM, AppSettings.LANG_ZH_CN, AppSettings.LANG_EN, AppSettings.LANG_ZH_TW)
         val labels = values.map {
             when (it) {
@@ -112,18 +120,99 @@ class InterfaceSettingsActivity : AppCompatActivity() {
                 AppSettings.LANG_ZH_CN -> getString(R.string.lang_zh_cn)
                 else -> getString(R.string.lang_system)
             }
-        }.toTypedArray()
-        val checked = values.indexOf(AppSettings.language(this))
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.language))
-            .setSingleChoiceItems(labels, checked) { dialog, which ->
-                AppSettings.setLanguage(this, values[which])
-                dialog.dismiss()
-                // 清空任务栈重启，使主页及所有已构建界面立即整体换语言。
-                AppSettings.restartTask(this)
+        }
+        val current = AppSettings.language(this)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = ContextCompat.getDrawable(this@InterfaceSettingsActivity, R.drawable.bg_dialog_card)
+            setPadding(dp(4), dp(10), dp(4), dp(10))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val popup = PopupWindow(
+            container,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            true
+        )
+
+        values.forEachIndexed { i, v ->
+            val selected = v == current
+            val item = TextView(this).apply {
+                text = labels[i]
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                textSize = 15f
+                setTextColor(ContextCompat.getColor(this@InterfaceSettingsActivity, R.color.text_primary))
+                setPadding(dp(16), dp(13), dp(16), dp(13))
+                if (selected) setTypeface(typeface, Typeface.BOLD)
+                setOnClickListener {
+                    popup.dismiss()
+                    AppSettings.setLanguage(this@InterfaceSettingsActivity, v)
+                    AppSettings.restartTask(this@InterfaceSettingsActivity)
+                }
             }
-            .setNegativeButton(getString(R.string.cancel), null)
-            .show()
+            container.addView(item)
+            if (i < values.size - 1) {
+                container.addView(View(this).apply {
+                    setBackgroundColor(ContextCompat.getColor(this@InterfaceSettingsActivity, R.color.divider))
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                })
+            }
+        }
+        popup.elevation = dp(10).toFloat()
+        // 右边缘对齐语言行，避免面板从左侧溢出或显得过宽
+        popup.showAsDropDown(findViewById(R.id.langRow), 0, 0, Gravity.END)
+    }
+
+    private fun bindTintPalette() {
+        val palette = findViewById<LinearLayout>(R.id.tintPalette)
+        palette.removeAllViews()
+        val current = AppSettings.tint(this)
+        val active = AppSettings.accentPrimary(this)
+        val inactiveBg = ContextCompat.getColor(this, R.color.surface2)
+        val inactiveText = ContextCompat.getColor(this, R.color.text_primary)
+        AppSettings.TINTS.forEachIndexed { index, key ->
+            val selected = key == current
+            val label = when (key) {
+                AppSettings.TINT_OFF -> getString(R.string.tint_off)
+                AppSettings.TINT_RICH -> getString(R.string.tint_rich)
+                else -> getString(R.string.tint_soft)
+            }
+            val chip = TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(if (selected) Color.WHITE else inactiveText)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(10).toFloat()
+                    setColor(if (selected) active else inactiveBg)
+                }
+                setPadding(dp(12), dp(7), dp(12), dp(7))
+                isClickable = true
+                setOnClickListener {
+                    if (AppSettings.tint(this@InterfaceSettingsActivity) == key) return@setOnClickListener
+                    AppSettings.setTint(this@InterfaceSettingsActivity, key)
+                    recreate()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(if (index == 0) 0 else 8) }
+            chip.layoutParams = lp
+            palette.addView(chip)
+        }
+    }
+
+    private fun cycleTint() {
+        val values = AppSettings.TINTS
+        val next = values[(values.indexOf(AppSettings.tint(this)) + 1) % values.size]
+        AppSettings.setTint(this, next)
+        recreate()
     }
 
     private fun bindAccentPalette() {
@@ -146,8 +235,7 @@ class InterfaceSettingsActivity : AppCompatActivity() {
             dot.setOnClickListener {
                 if (dynamic || AppSettings.accent(this) == key) return@setOnClickListener
                 AppSettings.setAccent(this, key)
-                bindAccentPalette()
-                tintDynamicSwitch()
+                recreate()
             }
             val lp = LinearLayout.LayoutParams(size, size).apply {
                 marginStart = dp(if (index == 0) 0 else 10)
@@ -159,9 +247,9 @@ class InterfaceSettingsActivity : AppCompatActivity() {
     }
 
     private fun accentLabelByKey(key: String): String = when (key) {
+        AppSettings.ACCENT_CYAN -> getString(R.string.accent_cyan)
         AppSettings.ACCENT_PURPLE -> getString(R.string.accent_purple)
         AppSettings.ACCENT_GREEN -> getString(R.string.accent_green)
-        AppSettings.ACCENT_ORANGE -> getString(R.string.accent_orange)
         else -> getString(R.string.accent_blue)
     }
 

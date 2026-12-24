@@ -5,6 +5,7 @@ package org.aw.console
 import android.annotation.SuppressLint
 import android.Manifest
 import android.app.DownloadManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -13,6 +14,7 @@ import android.os.Environment
 import android.text.InputType
 import android.util.Base64
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -28,6 +30,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.Toast
 import org.json.JSONArray
@@ -47,11 +50,18 @@ import java.io.FileOutputStream
  */
 class MainActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppSettings.wrap(newBase))
+    }
+
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
     private lateinit var errorView: View
     private lateinit var setupView: View
     private lateinit var toolbar: MaterialToolbar
+    private lateinit var collapseArrow: ImageView
+    private lateinit var topBarFrame: FrameLayout
+    private var currentServerUrl: String = ""
 
     private val prefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
@@ -72,13 +82,17 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Diagnostics.init(this)
         setContentView(R.layout.activity_main)
 
         toolbar = findViewById(R.id.toolbar)
+        collapseArrow = findViewById(R.id.collapseArrow)
+        topBarFrame = findViewById(R.id.topBarFrame)
         progressBar = findViewById(R.id.progressBar)
         errorView = findViewById(R.id.errorView)
         setupView = findViewById(R.id.setupView)
         webView = findViewById(R.id.webView)
+        setupToolbarCollapse()
 
         toolbar.inflateMenu(R.menu.menu_controller)
         toolbar.setOnMenuItemClickListener { item ->
@@ -257,10 +271,77 @@ class MainActivity : AppCompatActivity() {
     private fun loadCurrentServer() {
         val raw = currentUrl()
         val url = if (raw.isBlank()) localServerUrl() else normalizeUrl(raw)
-        toolbar.title = if (isLocalTarget()) getString(R.string.local_server_title) else hostOf(url)
+        currentServerUrl = url
+        applyToolbarState()
         errorView.visibility = View.GONE
         setupView.visibility = View.GONE
         webView.loadUrl(url)
+    }
+
+    /** 顶栏可整条收起：折叠成窄呼出条给 WebView 让出空间，展开时显示标题与服务端地址端口。 */
+    private fun setupToolbarCollapse() {
+        applyToolbarState()
+    }
+
+    private fun toggleToolbar() {
+        val collapsed = !prefs.getBoolean(KEY_TITLE_COLLAPSED, false)
+        prefs.edit().putBoolean(KEY_TITLE_COLLAPSED, collapsed).apply()
+        applyToolbarState()
+    }
+
+    private fun applyToolbarState() {
+        val collapsed = prefs.getBoolean(KEY_TITLE_COLLAPSED, false)
+        val lp = toolbar.layoutParams
+        if (collapsed) {
+            lp.height = dpToPx(COLLAPSED_HEIGHT_DP)
+            toolbar.title = ""
+            toolbar.subtitle = ""
+            collapseArrow.setImageResource(R.drawable.ic_arrow_down)
+        } else {
+            lp.height = dpToPx(EXPANDED_HEIGHT_DP)
+            if (isLocalTarget()) {
+                val port = org.aw.console.server.LocalServerManager.get().port
+                toolbar.title = getString(R.string.local_server_title)
+                toolbar.subtitle = "127.0.0.1:$port"
+            } else {
+                toolbar.title = displayHost(currentServerUrl)
+                toolbar.subtitle = getString(R.string.info_remote_detail)
+            }
+            collapseArrow.setImageResource(R.drawable.ic_arrow_up)
+        }
+        toolbar.minimumHeight = 0
+        toolbar.layoutParams = lp
+        toolbar.requestLayout()
+        toolbar.contentInsetStartWithNavigation = 0
+
+        val frameLp = topBarFrame.layoutParams
+        frameLp.height = lp.height
+        topBarFrame.layoutParams = frameLp
+        topBarFrame.requestLayout()
+
+        val arrowLp = collapseArrow.layoutParams as FrameLayout.LayoutParams
+        arrowLp.gravity = if (collapsed) {
+            Gravity.CENTER
+        } else {
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        }
+        collapseArrow.layoutParams = arrowLp
+
+        bindTapToToggle()
+    }
+
+    /** 折叠开关只挂在居中箭头上；整栏不监听，避免拦掉右侧三点菜单的点击。 */
+    private fun bindTapToToggle() {
+        collapseArrow.setOnClickListener { toggleToolbar() }
+    }
+
+    private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
+
+    /** 远程地址展示用 host:port（缺省端口不补）。 */
+    private fun displayHost(url: String): String {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return url
+        val host = uri.host ?: return url
+        return if (uri.port > 0) "$host:${uri.port}" else host
     }
 
     private fun startLocalServer() {
@@ -464,7 +545,7 @@ class MainActivity : AppCompatActivity() {
                     false
                 }
                 return try {
-                    fileChooserLauncher.launch(Intent.createChooser(intent, "选择文件"))
+                    fileChooserLauncher.launch(Intent.createChooser(intent, getString(R.string.file_chooser_title)))
                     true
                 } catch (e: Exception) {
                     filePathCallback = null
@@ -592,9 +673,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         val labels = records.map { item ->
-            val type = DownloadHistory.typeLabel(item.optString("type", "file"))
-            val name = item.optString("name", "未命名文件")
-            val meta = listOf(item.optString("status", ""), DownloadHistory.formatTime(item.optLong("time", 0L)))
+            val type = DownloadHistory.typeLabel(this, item.optString("type", "file"))
+            val name = item.optString("name", getString(R.string.unnamed_file))
+            val meta = listOf(DownloadHistory.statusLabel(this, item.optString("status", "")), DownloadHistory.formatTime(item.optLong("time", 0L)))
                 .filter { it.isNotBlank() }
                 .joinToString(" · ")
             "[$type] $name\n$meta"
@@ -738,6 +819,9 @@ class MainActivity : AppCompatActivity() {
         private const val PREFS_NAME = "controller_prefs"
         private const val KEY_SERVER_URL = "server_url"
         private const val KEY_SERVER_HISTORY = "server_history"
+        private const val KEY_TITLE_COLLAPSED = "title_collapsed"
+        private const val EXPANDED_HEIGHT_DP = 44
+        private const val COLLAPSED_HEIGHT_DP = 22
         private const val MAX_HISTORY = 5
         private const val REQ_CAMERA = 49381
         private const val BACK_EXIT_INTERVAL_MS = 2000L

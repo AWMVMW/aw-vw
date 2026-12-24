@@ -269,7 +269,7 @@ def set_admin_password(username: str, new_password: str) -> None:
 # ==================== 账号资料（显示名 / 头像 / 邮箱） ====================
 
 DEFAULT_AVATARS = ["🦊", "🐼", "🐯", "🐧", "🦉", "🐬", "🚀", "🛠️", "🌙", "🐨", "🦄", "🌵"]
-MAX_AVATAR_LEN = 200_000  # 头像存本地库，限制在约 200KB 的 data URL 以内
+MAX_AVATAR_LEN = 1_400_000  # 头像存本地库，限制在约 1MB 原图对应的 data URL 以内
 
 
 def get_profile(username: str) -> Optional[dict]:
@@ -309,7 +309,7 @@ def update_profile(
     if avatar is not None:
         av = avatar.strip()
         if len(av) > MAX_AVATAR_LEN:
-            raise ValueError("头像文件过大，请换小一点的图片（200KB 以内）")
+            raise ValueError("头像文件过大，请换小一点的图片（1MB 以内）")
         sets.append("avatar = ?")
         params.append(av)
     if email is not None:

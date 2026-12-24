@@ -5,8 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +15,8 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.ImageView
+import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -37,9 +39,14 @@ import java.util.Locale
  */
 class AboutActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppSettings.wrap(newBase))
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private var otaDownloadId = -1L
     private var otaApkFile: File? = null
+    private lateinit var langRow: View
 
     private val downloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -82,22 +89,26 @@ class AboutActivity : AppCompatActivity() {
 
         container.addView(createHeader())
         container.addView(createUpdateCard())
+        container.addView(createSettingsCard())
+        container.addView(createPrimaryCard())
         container.addView(createFeedbackCard())
-        container.addView(createMetaBlock())
 
         return scroll
     }
 
     private fun createHeader(): View {
-        val row = LinearLayout(this).apply {
+        val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(6), 0, dp(18))
+            isClickable = true
+            clipChildren = false
+            setBackgroundResource(selectableItem())
         }
-        val icon = TextView(this).apply {
-            text = "🖥️"
-            textSize = 30f
-            gravity = Gravity.CENTER
+        val icon = ImageView(this).apply {
+            setImageDrawable(runCatching {
+                ContextCompat.getDrawable(this@AboutActivity, R.mipmap.ic_launcher)
+            }.getOrNull())
             layoutParams = LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginEnd = dp(14) }
         }
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -119,15 +130,39 @@ class AboutActivity : AppCompatActivity() {
             textSize = 11f
             setPadding(0, dp(5), 0, 0)
         })
-        row.addView(icon)
-        row.addView(texts)
-        return row
+        header.addView(icon)
+        header.addView(texts)
+
+        val metadata = TextView(this).apply {
+            visibility = View.GONE
+            setTextColor(colorMuted)
+            textSize = 12f
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = cardBackground()
+            text = buildMetaText()
+        }
+        val wrapper = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(header)
+            addView(metadata, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(16) })
+        }
+
+        var expanded = false
+        header.setOnClickListener {
+            expanded = !expanded
+            metadata.visibility = if (expanded) View.VISIBLE else View.GONE
+        }
+        return wrapper
     }
 
     private fun createUpdateCard(): View {
         val card = card()
         card.addView(row(
-            "🔄",
+            R.drawable.ic_refresh,
             getString(R.string.about_check_update),
             getString(R.string.about_check_update_summary),
             onClick = ::checkUpdate
@@ -135,7 +170,7 @@ class AboutActivity : AppCompatActivity() {
         card.addView(divider())
         val keptAlive = org.aw.console.server.BatteryHelper.isIgnoringOptimizations(this)
         card.addView(row(
-            "⚡",
+            R.drawable.ic_schedule,
             getString(R.string.about_keepalive),
             if (keptAlive) getString(R.string.about_keepalive_on)
             else getString(R.string.about_keepalive_summary),
@@ -155,47 +190,126 @@ class AboutActivity : AppCompatActivity() {
         }
     }
 
-    private fun createFeedbackCard(): View {
+    private fun createPrimaryCard(): View {
         val card = card()
         card.addView(row(
-            "✉️",
-            getString(R.string.about_feedback),
-            getString(R.string.about_feedback_summary),
-            onClick = ::showFeedbackMenu
-        ))
-        card.addView(divider())
-        card.addView(row(
-            "🐙",
+            R.drawable.ic_code,
             getString(R.string.about_source),
             getString(R.string.about_source_summary),
             onClick = ::openGithub
         ))
         card.addView(divider())
         card.addView(row(
-            "📄",
-            getString(R.string.about_license),
-            getString(R.string.about_license_summary),
-            onClick = { showLongText(getString(R.string.about_license), LICENSE_TEXT) }
+            R.drawable.ic_doc,
+            getString(R.string.license),
+            getString(R.string.license_apache),
+            onClick = { showLongText(getString(R.string.license), termsText()) }
         ))
         card.addView(divider())
         card.addView(row(
-            "🔒",
-            getString(R.string.about_privacy),
-            getString(R.string.about_privacy_summary),
-            onClick = { showLongText(getString(R.string.about_privacy), PRIVACY_TEXT) }
+            R.drawable.ic_layers,
+            getString(R.string.third_party_license),
+            getString(R.string.license_apache),
+            onClick = { showLongText(getString(R.string.third_party_license), licenseText()) }
         ))
         return card
     }
 
-    private fun createMetaBlock(): View {
-        val meta = TextView(this).apply {
-            text = buildMetaText()
-            setTextColor(colorMuted)
-            textSize = 12f
-            setLineSpacing(dp(3).toFloat(), 1f)
-            setPadding(dp(4), dp(14), dp(4), 0)
+    private fun createFeedbackCard(): View {
+        val card = card()
+        card.addView(row(
+            R.drawable.ic_bug,
+            getString(R.string.diagnostics),
+            getString(R.string.diagnostics_summary),
+            onClick = ::showDiagnosticsMenu
+        ))
+        card.addView(divider())
+        card.addView(row(
+            R.drawable.ic_link,
+            getString(R.string.feedback),
+            getString(R.string.feedback_summary),
+            onClick = ::showFeedbackOptions
+        ))
+        card.addView(divider())
+        card.addView(row(
+            R.drawable.ic_doc,
+            getString(R.string.privacy_policy),
+            getString(R.string.privacy_summary),
+            onClick = { showLongText(getString(R.string.privacy_policy), getString(R.string.privacy_text)) }
+        ))
+        return card
+    }
+
+    private fun createSettingsCard(): View {
+        val card = card()
+        langRow = row(
+            R.drawable.ic_language,
+            getString(R.string.language),
+            languageLabel(),
+            onClick = ::showLanguagePopup
+        )
+        card.addView(langRow)
+        return card
+    }
+
+    private fun languageLabel(): String = when (AppSettings.language(this)) {
+        AppSettings.LANG_EN -> getString(R.string.lang_en)
+        AppSettings.LANG_ZH_TW -> getString(R.string.lang_zh_tw)
+        AppSettings.LANG_ZH_CN -> getString(R.string.lang_zh_cn)
+        else -> getString(R.string.lang_system)
+    }
+
+    private fun showLanguagePopup() {
+        val values = listOf(
+            AppSettings.LANG_SYSTEM, AppSettings.LANG_ZH_CN,
+            AppSettings.LANG_EN, AppSettings.LANG_ZH_TW
+        )
+        val labels = values.map {
+            when (it) {
+                AppSettings.LANG_EN -> getString(R.string.lang_en)
+                AppSettings.LANG_ZH_TW -> getString(R.string.lang_zh_tw)
+                AppSettings.LANG_ZH_CN -> getString(R.string.lang_zh_cn)
+                else -> getString(R.string.lang_system)
+            }
         }
-        return meta
+        val current = AppSettings.language(this)
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = cardBackground()
+            setPadding(dp(4), dp(10), dp(4), dp(10))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val popup = PopupWindow(
+            container,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            true
+        )
+
+        values.forEachIndexed { i, v ->
+            val selected = v == current
+            val item = TextView(this).apply {
+                text = labels[i]
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                textSize = 15f
+                setTextColor(colorText)
+                setPadding(dp(16), dp(13), dp(16), dp(13))
+                if (selected) setTypeface(typeface, Typeface.BOLD)
+                setOnClickListener {
+                    popup.dismiss()
+                    AppSettings.setLanguage(this@AboutActivity, v)
+                    AppSettings.restartTask(this@AboutActivity)
+                }
+            }
+            container.addView(item)
+            if (i < values.size - 1) container.addView(divider())
+        }
+        popup.elevation = dp(10).toFloat()
+        popup.showAsDropDown(langRow, 0, 0, Gravity.END)
     }
 
     private fun card(): LinearLayout {
@@ -213,7 +327,7 @@ class AboutActivity : AppCompatActivity() {
     }
 
     private fun row(
-        icon: String,
+        iconRes: Int,
         title: String,
         summary: String?,
         onClick: () -> Unit
@@ -226,12 +340,15 @@ class AboutActivity : AppCompatActivity() {
             setPadding(0, dp(13), 0, dp(13))
             setOnClickListener { onClick() }
         }
-        layout.addView(TextView(this).apply {
-            text = icon
-            textSize = 20f
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(14) }
-        })
+        if (iconRes != 0) {
+            layout.addView(ImageView(this).apply {
+                setImageResource(iconRes)
+                background = ContextCompat.getDrawable(this@AboutActivity, R.drawable.bg_setting_icon)
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(14) }
+                setPadding(dp(11), dp(11), dp(11), dp(11))
+                contentDescription = title
+            })
+        }
         val texts = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -264,20 +381,83 @@ class AboutActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
     }
 
-    private fun showFeedbackMenu() {
-        val items = arrayOf(
-            getString(R.string.about_copy_info),
-            getString(R.string.about_email)
-        )
+    private fun showDiagnosticsMenu() {
         AlertDialog.Builder(this)
-            .setTitle(R.string.about_feedback)
-            .setItems(items) { _, which ->
+            .setTitle(R.string.diagnostics)
+            .setItems(arrayOf(
+                getString(R.string.crash_records),
+                getString(R.string.export_logs)
+            )) { _, which ->
+                when (which) {
+                    0 -> showCrashRecords()
+                    1 -> exportAndShareLogs()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showCrashRecords() {
+        val files = Diagnostics.crashFiles(this)
+        if (files.isEmpty()) {
+            Toast.makeText(this, R.string.no_crash_records, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val names = files.take(10).map {
+            SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(Date(it.lastModified()))
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.crash_records_title, names.size))
+            .setItems(names) { _, which ->
+                val file = files[which]
+                AlertDialog.Builder(this)
+                    .setTitle(file.name)
+                    .setMessage(file.readText().take(12000))
+                    .setPositiveButton(R.string.share_file) { _, _ ->
+                        Diagnostics.shareFile(this, file, getString(R.string.share_crash_record))
+                    }
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun exportAndShareLogs() {
+        Toast.makeText(this, R.string.packing_diagnostics, Toast.LENGTH_SHORT).show()
+        Thread {
+            try {
+                val zip = Diagnostics.exportZip(this, currentServer())
+                handler.post {
+                    Diagnostics.shareFile(this, zip, getString(R.string.export_logs))
+                }
+            } catch (e: Exception) {
+                handler.post {
+                    Toast.makeText(this, getString(R.string.export_failed, e.message), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun showFeedbackOptions() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.feedback)
+            .setItems(arrayOf(
+                getString(R.string.feedback_copy_info),
+                getString(R.string.feedback_email)
+            )) { _, which ->
                 when (which) {
                     0 -> {
                         Diagnostics.copyDeviceInfo(this, currentServer())
                         Toast.makeText(this, R.string.device_info_copied, Toast.LENGTH_SHORT).show()
                     }
-                    1 -> Diagnostics.shareFeedbackEmail(this, currentServer())
+                    1 -> {
+                        Toast.makeText(this, R.string.preparing_log_attachment, Toast.LENGTH_SHORT).show()
+                        Thread {
+                            val zip = runCatching { Diagnostics.exportZip(this, currentServer()) }.getOrNull()
+                            handler.post { Diagnostics.shareFeedbackEmail(this, currentServer(), zip) }
+                        }.start()
+                    }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -520,11 +700,30 @@ class AboutActivity : AppCompatActivity() {
     private fun buildMetaText(): String {
         val buildTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
             .format(Date(BuildConfig.BUILD_TIME))
-        return "包名：$packageName\n" +
-            "构建渠道：${BuildConfig.BUILD_CHANNEL}\n" +
-            "构建时间：$buildTime\n" +
-            "Git 提交：${BuildConfig.GIT_COMMIT}"
+        return listOf(
+            getString(R.string.meta_package, packageName),
+            getString(R.string.meta_channel, BuildConfig.BUILD_CHANNEL),
+            getString(R.string.meta_build_time, buildTime),
+            getString(R.string.meta_git, BuildConfig.GIT_COMMIT)
+        ).joinToString("\n")
     }
+
+    private fun termsText(): String =
+        "本应用是面向个人自有设备的远程控制控制台，仅可用于你拥有或已获得明确授权的手机、平板和服务器。\n\n" +
+            "1. 通过控制台连接、查看和操作被控设备，均应在合法授权范围内进行。\n" +
+            "2. 不得利用本应用未经授权访问、控制他人设备，不得用于跟踪、骚扰、窃取数据或破坏系统安全。\n" +
+            "3. 本应用按“现状”提供，因网络故障、系统杀后台、机型兼容、配置错误或第三方系统限制造成的不可用或数据损失，作者不承担责任。\n" +
+            "4. 你应妥善保管面板账号、登录态、服务器地址和连接密钥；因凭据泄露导致的访问风险由使用者自行承担。\n" +
+            "5. 部分功能依赖通知、悬浮窗、后台保活等系统权限；拒绝权限只会影响对应功能，不影响其他模块。\n\n" +
+            "这是本地草稿，正式开源或公开发布前建议再按实际部署方式补充服务器责任、数据保留和免责条款。"
+
+    private fun licenseText(): String =
+        "AndroidX Core / AppCompat / Material / ConstraintLayout — Apache License 2.0\n" +
+            "org.json 20231013 — Apache License 2.0\n" +
+            "zxing-android-embedded 4.3.0 — Apache License 2.0\n" +
+            "ZXing Core 3.3.0 — Apache License 2.0\n\n" +
+            "Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0\n" +
+            getString(R.string.license_note)
 
     private fun versionName(): String = try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: "unknown"
@@ -557,22 +756,4 @@ class AboutActivity : AppCompatActivity() {
     private val colorText: Int get() = ContextCompat.getColor(this, R.color.text_primary)
     private val colorMuted: Int get() = ContextCompat.getColor(this, R.color.text_secondary)
     private val colorDivider: Int get() = ContextCompat.getColor(this, R.color.divider)
-
-    companion object {
-        private const val LICENSE_TEXT =
-            "AndroidX Core / AppCompat / Material / ConstraintLayout — Apache License 2.0\n" +
-                "org.json 20231013 — Apache License 2.0\n" +
-                "zxing-android-embedded 4.3.0 — Apache License 2.0\n" +
-                "ZXing Core 3.3.0 — Apache License 2.0\n\n" +
-                "Apache License 2.0 副本：https://www.apache.org/licenses/LICENSE-2.0\n" +
-                "各项目原始版权与许可条款以对应仓库发布版本为准。"
-
-        private const val PRIVACY_TEXT =
-            "主控端是承载服务端网页控制台的本地壳应用，本身不接入第三方广告或统计 SDK。\n\n" +
-                "1. 登录态：面板账号、登录 Cookie 和本地设置保存在本机 WebView 数据与应用私有目录，清除缓存会一并移除。\n" +
-                "2. 连接数据：你填写的服务端地址仅保存在本机，用于打开对应控制台；壳不主动向其他服务器上报。\n" +
-                "3. 下载文件：从面板下载的资料（CSV/ZIP 等）保存在本机公共下载目录；下载记录仅存在本机。\n" +
-                "4. 反馈信息：发送邮件或复制设备信息时，只包含型号、系统版本、应用版本和服务端地址，不包含密码、Cookie 或连接密钥。\n" +
-                "5. 卸载应用会删除本机保存的地址、登录态与下载记录。"
-    }
 }

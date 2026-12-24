@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="controller_primary">#1565C0</color>
-    <color name="controller_primary_dark">#0D47A1</color>
-    <color name="controller_ic_bg">#1565C0</color>
+    <color name="controller_primary">#2563eb</color>
+    <color name="controller_primary_dark">#1d4ed8</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="screen_bg">#FFFFFF</color>
-    <color name="text_primary">#1E293B</color>
-    <color name="text_secondary">#64748B</color>
-    <color name="card_bg">#F1F5F9</color>
-    <color name="divider">#E2E8F0</color>
+    <!-- 对齐 Web 面板浅色主题：bg / surface / surface2 / text / border -->
+    <color name="screen_bg">#f1f5f9</color>
+    <color name="text_primary">#020617</color>
+    <color name="text_secondary">#475569</color>
+    <color name="card_bg">#ffffff</color>
+    <color name="divider">#cbd5e1</color>
+    <color name="surface2">#e2e8f0</color>
 </resources>

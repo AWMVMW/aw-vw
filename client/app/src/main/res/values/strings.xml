@@ -14,7 +14,11 @@
     <string name="server_url">服务器地址</string>
     <string name="connection_key">连接密钥</string>
     <string name="connection_key_hint">输入面板上显示的连接密钥</string>
-    <string name="example_server">192.168.1.1:8000</string>
+    <string name="example_server">示例：192.168.1.1:8000</string>
+    <string name="discover_title">局域网发现</string>
+    <string name="discover_empty">未发现在线主控端，请确认手机与电脑或主控端连接同一 WiFi，再点雷达按钮重试。</string>
+    <string name="discover_pick_failed">所选服务地址无效，请重试。</string>
+    <string name="discover_picked">已选择 %1$s:%2$d</string>
     <string name="clear_input">清空输入</string>
     <string name="operator_avatar">控制者头像</string>
     <string name="reconnect">重新连接</string>
@@ -23,7 +27,7 @@
     <string name="stop_screen">停止投屏</string>
     <string name="audio_stream">声音回传</string>
     <string name="stop_audio">停止声音回传</string>
-    <string name="control_hint">连接成功后，本手机作为被控端保持运行。请在同一网络的主控端或控制面板打开。</string>
+    <string name="control_hint">本手机作为被控端保持后台运行。同一 WiFi 下，主控端或电脑会通过 UDP 端口 18090 自动广播服务地址；点右上角雷达按钮即可在列表中选择，无需手动填写。地址形如 192.168.1.1:8000（示例），面板上会显示当前 IP 与端口。</string>
     <string name="hint_connected">✅ 手机端已连接，保持本应用在后台运行即可。\n\n在同一网络的主控端或面板打开：\n%1$s\n\n输入相同连接密钥后，在「远程控制」页面选择功能。</string>
     <string name="hint_controlled">手机端是被控端，连接后这里不会出现控制按钮。\n\n控制操作请在主控端或控制面板进行：\n%1$s</string>
     <string name="invalid_qr">不是有效的 AW 被控端接入二维码</string>
@@ -43,9 +47,14 @@
     <string name="theme_dark">深色</string>
     <string name="accent_color">主色</string>
     <string name="accent_blue">蓝色</string>
+    <string name="accent_cyan">青色</string>
     <string name="accent_purple">紫色</string>
     <string name="accent_green">绿色</string>
-    <string name="accent_orange">橙色</string>
+    <string name="bg_tint">背景着色</string>
+    <string name="tint_off">关闭</string>
+    <string name="tint_soft">淡雅</string>
+    <string name="tint_rich">稍浓</string>
+    <string name="audio_long_hint">声音回传：按 100ms 一块把手机声音推到面板；开过投屏则内录手机声音，否则录麦克风。停止再点同一按钮。</string>
     <string name="dynamic_color">动态配色（Material You）</string>
     <string name="dynamic_color_hint">Android 12+ 按系统壁纸自动取色</string>
     <string name="dynamic_color_on">正在按系统壁纸取色</string>

@@ -117,7 +117,7 @@
             android:foregroundServiceType="specialUse|location|mediaProjection|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="保持与自建 VW 服务端的 WebSocket 长连接" />
+                android:value="保持与自建 AW 服务端的 WebSocket 长连接" />
         </service>
 
         <!-- 快捷设置磁贴：一键连接 / 断开被控端 -->

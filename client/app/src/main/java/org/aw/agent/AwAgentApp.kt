@@ -28,5 +28,6 @@ class AwAgentApp : Application() {
             .build()
         DynamicColors.applyToActivitiesIfAvailable(this, options)
         Diagnostics.init(this)
+        DiscoveryListener.start()
     }
 }

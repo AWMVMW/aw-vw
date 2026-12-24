@@ -83,14 +83,14 @@ class FileBrowserActivity : AppCompatActivity() {
     private fun buildContentView(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(ContextCompat.getColor(this@FileBrowserActivity, R.color.bg))
+            background = AppSettings.bgDrawable(this@FileBrowserActivity)
         }
 
         // 顶部栏：返回 + 标题
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(ContextCompat.getColor(this@FileBrowserActivity, R.color.surface))
+            setBackgroundColor(AppSettings.surfaceColor(this@FileBrowserActivity))
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         val back = ImageView(this).apply {

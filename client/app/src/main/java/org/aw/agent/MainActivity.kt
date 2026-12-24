@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var clearKeyBtn: ImageView
     private lateinit var controlPanelHint: TextView
     private lateinit var scanQrBtn: ImageButton
+    private lateinit var discoverBtn: ImageButton
     private lateinit var screenBtn: Button
     private lateinit var audioBtn: Button
 
@@ -100,6 +101,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        AppSettings.applyRootBackground(this)
         
         // 初始化视图
         serverUrlInput = findViewById(R.id.serverUrlInput)
@@ -116,13 +118,14 @@ class MainActivity : AppCompatActivity() {
         startServiceBtn = findViewById(R.id.startServiceBtn)
         controlPanelHint = findViewById(R.id.controlPanelHint)
         scanQrBtn = findViewById(R.id.scanQrBtn)
+        discoverBtn = findViewById(R.id.discoverBtn)
         screenBtn = findViewById(R.id.screenBtn)
         audioBtn = findViewById(R.id.audioBtn)
         audioBtn.setOnClickListener { toggleAudio() }
         audioBtn.setOnLongClickListener {
             Toast.makeText(
                 this,
-                "声音回传：把手机的声音按 100 毫秒一块推给面板。先开过投屏（Android 10 以上）就是内录手机自己的声音，否则录麦克风。停止点同一按钮。",
+                getString(R.string.audio_long_hint),
                 Toast.LENGTH_LONG
             ).show()
             true
@@ -207,6 +210,9 @@ class MainActivity : AppCompatActivity() {
         scanQrBtn.setOnClickListener {
             startQrScanWithPermission()
         }
+        discoverBtn.setOnClickListener {
+            showDiscoverDialog()
+        }
 
         when (intent?.getStringExtra(EXTRA_PERMISSION_TYPE)) {
             "overlay" -> openOverlaySettings()
@@ -249,8 +255,9 @@ class MainActivity : AppCompatActivity() {
         ) {
             val autoUrl = savedUrl?.takeIf { it.isNotBlank() }
             val autoKey = savedKey?.takeIf { it.isNotBlank() }
+            val autoWsPort = prefs.getString("ws_port", "")?.toIntOrNull()?.takeIf { it in 1..65535 }
             if (autoUrl != null && autoKey != null) {
-                startConnectionService(autoUrl, autoKey, forceReconnect = false)
+                startConnectionService(autoUrl, autoKey, forceReconnect = false, wsPort = autoWsPort)
             }
         }
 
@@ -352,12 +359,47 @@ class MainActivity : AppCompatActivity() {
             .putString("server_url", normalizedUrl)
             .putString("connect_key", key)
             .putString("ws_port", wsport?.toString() ?: "")
+            // 接入新服务端后旧设备令牌已失效，清除缓存以便重新注册
+            .remove("device_token")
             .apply()
 
         Toast.makeText(this, R.string.qr_recognized, Toast.LENGTH_SHORT).show()
         if (autoConnect) {
             startConnectionService(normalizedUrl, key, forceReconnect = true, wsPort = wsport)
         }
+    }
+
+    private fun showDiscoverDialog() {
+        val services = DiscoveryListener.snapshot()
+        if (services.isEmpty()) {
+            Toast.makeText(this, getString(R.string.discover_empty), Toast.LENGTH_LONG).show()
+            return
+        }
+        val labels = services.map { "${it.name}  ${it.host}:${it.httpPort}" }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.discover_title)
+            .setItems(labels) { _, which ->
+                val s = services[which]
+                val normalized = try {
+                    ServerConfig.normalizeBaseUrl("${s.host}:${s.httpPort}")
+                } catch (e: Exception) {
+                    Toast.makeText(this, getString(R.string.discover_pick_failed), Toast.LENGTH_LONG).show()
+                    return@setItems
+                }
+                serverUrlInput.setText(normalized)
+                getSharedPreferences("config", MODE_PRIVATE).edit()
+                    .putString("server_url", normalized)
+                    .putString("ws_port", s.wsPort.toString())
+                    .remove("device_token")
+                    .apply()
+                Toast.makeText(
+                    this,
+                    getString(R.string.discover_picked, s.host, s.httpPort),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun handleScannedQrText(text: String?) {
@@ -841,6 +883,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // 从界面设置返回时，背景、导航选中色、连接按钮都要跟随最新主色
+        AppSettings.applyRootBackground(this)
+        switchPage(currentPage)
         activeInstance = this
         updateConnectionStatus()
         updateControlPanelHint()

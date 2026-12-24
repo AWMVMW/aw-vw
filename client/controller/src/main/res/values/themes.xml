@@ -7,4 +7,16 @@
         <item name="android:statusBarColor">@color/controller_primary_dark</item>
         <item name="android:windowBackground">@color/screen_bg</item>
     </style>
+
+    <style name="ToolbarTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineHeight">20sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="ToolbarSubtitle" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight">15sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
 </resources>

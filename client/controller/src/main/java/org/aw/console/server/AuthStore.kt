@@ -264,7 +264,7 @@ class AuthStore(context: Context) {
         if (avatar != null) {
             val av = avatar.trim()
             if (av.length > ServerConfig.MAX_AVATAR_LEN) {
-                throw IllegalArgumentException("头像文件过大，请换小一点的图片（200KB 以内）")
+                throw IllegalArgumentException("头像文件过大，请换小一点的图片（1MB 以内）")
             }
             values.put("avatar", av)
         }
