@@ -257,7 +257,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadCurrentServer() {
         val raw = currentUrl()
         val url = if (raw.isBlank()) localServerUrl() else normalizeUrl(raw)
-        toolbar.title = hostOf(url)
+        toolbar.title = if (isLocalTarget()) getString(R.string.local_server_title) else hostOf(url)
         errorView.visibility = View.GONE
         setupView.visibility = View.GONE
         webView.loadUrl(url)
@@ -508,20 +508,31 @@ class MainActivity : AppCompatActivity() {
     /** 列出历史地址可直接切换，另提供扫码添加与手动输入。 */
     private fun showServerPicker() {
         val history = historyList()
-        val labels = history.map { hostOf(it) }.toMutableList<String>()
+        val labels = mutableListOf<String>(getString(R.string.server_local))
+        labels += history.map { hostOf(it) }
         labels.add(getString(R.string.server_scan))
         labels.add(getString(R.string.server_add_other))
         AlertDialog.Builder(this)
             .setTitle(R.string.server_title)
             .setItems(labels.toTypedArray()) { _, which ->
                 when (which) {
-                    history.size -> startScan()
-                    history.size + 1 -> showServerInputDialog()
-                    else -> switchToServer(history[which])
+                    0 -> switchToLocal()
+                    history.size + 1 -> startScan()
+                    history.size + 2 -> showServerInputDialog()
+                    else -> switchToServer(history[which - 1])
                 }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    /** 清空已保存的远程地址，切回手机本机内嵌服务端。 */
+    private fun switchToLocal() {
+        prefs.edit()
+            .remove(KEY_SERVER_URL)
+            .remove(KEY_SERVER_HISTORY)
+            .apply()
+        loadCurrentServer()
     }
 
     private fun showServerInputDialog() {
