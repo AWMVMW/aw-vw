@@ -12,12 +12,26 @@ A **self-hosted, LAN-only** toolkit for remotely managing Android phones. Once t
 It has three components, communicating over the local network by default:
 
 - **AW Agent (agent app)**: installed on the Android phone being controlled; captures the screen, executes actions and reports status.
-- **VW Server (server)**: runs on a PC or server, handles device onboarding, command relay and data storage, and ships with a web control panel.
-- **AW Console (controller app)**: an Android controller app; you can also open the web panel directly in a browser.
+- **VW Server (standalone server)**: Python FastAPI backend running on a PC or server, handling device onboarding, command relay and data storage, with a built-in web control panel.
+- **AW Console (controller app)**: an Android controller app that **ships with a built-in local server** (Kotlin / NanoHTTPD); it starts the local embedded service by default and can control devices directly, or act as a shell connecting to the standalone server. You can also open the web panel directly in a browser.
 
 > For the full feature list and release history, see [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture
+
+The server capability has two parallel implementations, matching two deployment setups:
+
+**Setup A: embedded server in the controller (`client/controller`, no PC backend needed)**
+
+```
+┌──────────────────────────────────────┐  /ws/device/{id}?key&token  ┌────────────────────┐
+│  AW Console (controller app)          │ ◄─────────────────────────► │  Android agent      │
+│  Embedded server HTTP 18080 / WS 18081│   device token + key        │  Kotlin / foreground│
+│  Embedded panel + auth / accounts / audit│                          │                    │
+└──────────────────────────────────────┘                              └────────────────────┘
+```
+
+**Setup B: standalone Python backend (`server/`)**
 
 ```
 ┌────────────────────┐  /ws/panel?token=   ┌─────────────────────┐  /ws/device/{id}?key&token  ┌────────────────────┐
@@ -26,8 +40,9 @@ It has three components, communicating over the local network by default:
 └────────────────────┘                      └─────────────────────┘                              └────────────────────┘
 ```
 
-- Panel: after logging in, the browser connects to `/ws/panel` with a session token.
+- Panel: after logging in, the browser or Console connects to `/ws/panel` with a session token.
 - Device: the Android client connects to `/ws/device/{device_id}` with the connection key and a per-device token.
+- The two backends share the same auth, account, device token, command delivery and audit semantics, so the panel and agent interoperate across either setup.
 
 ## Features
 
@@ -44,7 +59,13 @@ It has three components, communicating over the local network by default:
 
 ## Quick start
 
-### Server
+### Setup A: embedded server in the controller (simplest, no PC backend)
+
+1. Install **AW Console** on another Android phone; on launch it starts the local embedded service by default.
+2. Put the agent and controller on the same Wi-Fi; on the agent enter the controller's address (e.g. `http://192.168.1.100:18080`) and connection key, or pair by QR code.
+3. Pick a device in the Console panel to control; grant accessibility, overlay and other required permissions when prompted.
+
+### Setup B: standalone Python backend (`server/`)
 
 ```bash
 cd server
@@ -82,9 +103,9 @@ gradlew.bat assembleDebug
 
 ### Connect
 
-1. Make sure the PC and phone are on the same LAN.
-2. Start the server.
-3. On the Android client, enter the server address (e.g. `http://192.168.1.100:8000`) and connection key, or pair by QR code.
+1. Put the agent and the controller (or standalone backend) on the same LAN.
+2. Embedded setup: Console starts automatically and serves on `18080`; standalone setup: start the `server/` backend first.
+3. On the Android agent, enter the server address (embedded `http://<controller LAN IPv4>:18080`, standalone `http://<backend LAN IPv4>:8000`) and connection key, or pair by QR code.
 4. After connecting, pick a device in the panel to control; grant accessibility, overlay and other required permissions when prompted.
 
 ## Security notes
@@ -100,7 +121,7 @@ gradlew.bat assembleDebug
 
 ```
 aw-vw/
-├── server/                          # Server
+├── server/                          # Standalone server (Python FastAPI)
 │   ├── app/
 │   │   ├── main.py                  # Entry + panel/device WebSocket
 │   │   ├── auth.py                  # Session / device token / key check
@@ -121,7 +142,10 @@ aw-vw/
 │   │       ├── AndroidManifest.xml
 │   │       ├── java/org/aw/agent/
 │   │       └── res/                # Layouts / icons / trilingual strings / XML
-│   ├── controller/                 # AW Console (controller, WebView shell)
+│   ├── controller/                 # AW Console (WebView shell + embedded local server)
+│   │   └── src/main/
+│   │       ├── java/org/aw/console/server/   # Embedded local server (HTTP 18080 / WS 18081, aligned with the FastAPI backend)
+│   │       └── assets/index.html            # Embedded single-file panel
 │   ├── build.gradle
 │   └── gradle/wrapper/
 ├── README.md
@@ -134,7 +158,8 @@ aw-vw/
 
 ## Tech stack
 
-- **Server**: Python 3.10+, FastAPI 0.104, Uvicorn 0.24, WebSockets, psutil, qrcode, Pillow, python-dotenv, python-multipart.
+- **Standalone server**: Python 3.10+, FastAPI 0.104, Uvicorn 0.24, WebSockets, psutil, qrcode, Pillow, python-dotenv, python-multipart.
+- **Embedded controller server**: Kotlin, NanoHTTPD 2.3.1, blocking WebSocket, local SQLite persistence.
 - **Frontend**: plain HTML / CSS / JavaScript (single-file panel).
 - **Client**: Kotlin, AndroidX (AppCompat / MaterialComponents), OkHttp WebSocket, ZXing QR scanning.
 
