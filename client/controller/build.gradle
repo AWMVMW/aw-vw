@@ -1,0 +1,76 @@
+// ==================== 独立控制端（WebView 壳）应用级构建 ====================
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def gitCommit = "unknown"
+try {
+    gitCommit = providers.exec {
+        commandLine("git", "rev-parse", "--short", "HEAD")
+        workingDir(rootDir)
+    }.standardOutput.asText.get().trim()
+} catch (Exception ignored) {
+    // 非 Git 环境或未安装 git 时保留 unknown。
+}
+
+def githubUrl = project.findProperty("githubUrl") ?: ""
+def githubRepo = project.findProperty("githubRepo") ?: ""
+
+android {
+    namespace 'org.aw.console'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "org.aw.console"
+        minSdk 22
+        targetSdk 34
+        versionCode 2
+        versionName "0.2.0"
+
+        buildConfigField "String", "GITHUB_URL", "\"${githubUrl}\""
+        buildConfigField "String", "GITHUB_REPO", "\"${githubRepo}\""
+        buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
+        buildConfigField "long", "BUILD_TIME", "${System.currentTimeMillis()}L"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            buildConfigField "String", "BUILD_CHANNEL", "\"debug\""
+        }
+        release {
+            minifyEnabled false
+            buildConfigField "String", "BUILD_CHANNEL", "\"release\""
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // 二维码扫描；4.x 库配合 zxing core 3.3.0 以兼容 Android 5.1 / API 22
+    implementation('com.journeyapps:zxing-android-embedded:4.3.0') {
+        transitive = false
+    }
+    implementation 'com.google.zxing:core:3.3.0'
+
+    // 内嵌本地服务端：纯 Java HTTP；WS 为手写阻塞 IO RFC6455 实现，无原生 ABI 依赖，minSdk 22 可用
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+}

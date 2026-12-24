@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Controller" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/controller_primary</item>
+        <item name="colorPrimaryDark">@color/controller_primary_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/controller_primary_dark</item>
+        <item name="android:windowBackground">@color/screen_bg</item>
+    </style>
+</resources>

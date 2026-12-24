@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 顶部图标按钮（设置 / 扫码 / 返回）深色圆角底 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#1e293b" />
+    <corners android:radius="13dp" />
+</shape>

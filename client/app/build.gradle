@@ -1,0 +1,107 @@
+// ==================== 应用级 build.gradle ====================
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def gitCommit = "unknown"
+try {
+    gitCommit = providers.exec {
+        commandLine("git", "rev-parse", "--short", "HEAD")
+        workingDir(rootDir)
+    }.standardOutput.asText.get().trim()
+} catch (Exception ignored) {
+    // 非 Git 环境或未安装 git 时保留 unknown。
+}
+
+def hiddenPasscode = project.findProperty("hiddenPasscode") ?: "aw-admin"
+def githubUrl = project.findProperty("githubUrl") ?: ""
+def githubRepo = project.findProperty("githubRepo") ?: ""
+
+android {
+    namespace 'org.aw.agent'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "org.aw.agent"
+        minSdk 22
+        targetSdk 34
+        versionCode 88
+        versionName "1.39.2"
+
+        buildConfigField "String", "HIDDEN_PASSCODE", "\"${hiddenPasscode}\""
+        buildConfigField "String", "GITHUB_URL", "\"${githubUrl}\""
+        buildConfigField "String", "GITHUB_REPO", "\"${githubRepo}\""
+        buildConfigField "String", "GIT_COMMIT", "\"${gitCommit}\""
+        buildConfigField "long", "BUILD_TIME", "${System.currentTimeMillis()}L"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "BUILD_CHANNEL", "\"release\""
+        }
+        debug {
+            minifyEnabled false
+            buildConfigField "String", "BUILD_CHANNEL", "\"debug\""
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    
+    packagingOptions {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+}
+
+dependencies {
+    // AndroidX
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    
+    // WebSocket - OkHttp
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    
+    // JSON
+    implementation 'org.json:json:20231013'
+
+    // 二维码扫描；4.x 库配合 zxing core 3.3.0 以兼容 Android 5.1 / API 22
+    implementation('com.journeyapps:zxing-android-embedded:4.3.0') {
+        transitive = false
+    }
+    implementation 'com.google.zxing:core:3.3.0'
+
+    // 测试
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}
+
+
+
+
+
+
+
+
+
+
+

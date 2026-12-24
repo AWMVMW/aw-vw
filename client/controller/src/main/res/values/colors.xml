@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="controller_primary">#1565C0</color>
+    <color name="controller_primary_dark">#0D47A1</color>
+    <color name="controller_ic_bg">#1565C0</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="screen_bg">#FFFFFF</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="card_bg">#F1F5F9</color>
+    <color name="divider">#E2E8F0</color>
+</resources>

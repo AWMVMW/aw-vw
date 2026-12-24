@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path name="external_files" path="." />
+    <external-files-path name="ota_updates" path="updates/" />
+    <!-- 推送下载的文件落在共享存储的 Movies/Pictures/Music/Download 下的 AwAgent 分类子目录，
+         这里放开整块共享存储，供 FileProvider 生成可共享的 content 地址 -->
+    <external-path name="sdcard" path="." />
+    <files-path name="internal_files" path="." />
+    <cache-path name="internal_cache" path="." />
+</paths>

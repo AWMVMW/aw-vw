@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ 基础主题与低版本一致；开启动态配色后由 DynamicColors 用系统壁纸动态色覆盖主题。 -->
+    <style name="Theme.AwAgent" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#3b82f6</item>
+        <item name="colorPrimaryVariant">#2563eb</item>
+        <item name="colorOnPrimary">#ffffff</item>
+        <item name="colorSecondary">#22c55e</item>
+        <item name="colorSecondaryVariant">#16a34a</item>
+        <item name="android:statusBarColor">#0f172a</item>
+    </style>
+</resources>

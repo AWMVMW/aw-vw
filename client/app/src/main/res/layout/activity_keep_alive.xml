@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp">
+
+            <ImageButton
+                android:id="@+id/backBtn"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_gravity="start|center_vertical"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/close"
+                android:padding="9dp"
+                android:src="@drawable/ic_arrow_back" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/keep_alive"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="@string/keepalive_permission_section" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_settings_card"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:layout_marginBottom="12dp">
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permNotificationRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permBatteryRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permAutoStartRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permRuntimeRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permLocationRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permOverlayRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permWriteRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permDndRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permAdminRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permAccessibilityRow" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include layout="@layout/item_keep_alive_status"
+                android:id="@+id/permDetailsRow" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="@string/keepalive_guide" />
+
+        <TextView
+            android:id="@+id/oemGuideText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_settings_card"
+            android:padding="16dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:lineSpacingExtra="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_card"
+            android:padding="16dp"
+            android:text="@string/keepalive_note"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:lineSpacingExtra="4dp" />
+
+    </LinearLayout>
+</ScrollView>

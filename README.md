@@ -1,0 +1,132 @@
+# AW / VW 远程工作区
+
+一个自托管的远程工作区：**VW Server（FastAPI 服务端）+ AW Agent（Kotlin 安卓被控端）+ AW Console（安卓控制端）+ Web 控制面板**，通过局域网 WebSocket 互联，可从网页面板远程管控已接入的安卓设备。
+
+> 功能全貌与版本演进见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 架构
+
+```
+┌────────────────────┐  /ws/panel?token=   ┌─────────────────────┐  /ws/device/{id}?key&token  ┌────────────────────┐
+│  Web 控制面板       │ ◄──────────────────► │  FastAPI 服务端       │ ◄─────────────────────────► │  Android 被控端     │
+│  浏览器 (单文件页)  │   面板会话登录鉴权    │  HTTP + WS 共用 8000 │   设备独立 Token + 连接密钥    │  Kotlin / 前台服务  │
+└────────────────────┘                      └─────────────────────┘                              └────────────────────┘
+```
+
+- 面板：浏览器登录后凭会话 Token 连接 `/ws/panel`。
+- 设备：安卓端凭连接密钥 + 设备独立 Token 连接 `/ws/device/{device_id}`。
+
+## 功能概览
+
+- **设备接入**：连接密钥、设备独立 Token、扫码接入、在线设备概览、断线重连。
+- **远程控制与投屏**：回控手势、文字输入、剪贴板读写、投屏画面、声音回传、系统快捷动作。
+- **系统控制与查询**：音量 / 亮度 / 铃声、闪光灯、震动、定位、电量 / 存储 / 网络 / 设备信息 / 已装应用。
+- **文件与媒体推送**：音频播放与列表管理、图片、视频 / 文档 / 压缩包、网络链接、下载历史与去重。
+- **账号与审计**：面板登录改密、凭据掩码、操作审计、历史登录设备、隐藏管理入口。
+- **后台保活**：前台服务、开机拉起、电池 / 通知 / 自启动权限引导、低版本兼容。
+- **界面与多语言**：三态主题、四色主色、简中 / English / 繁中、卡片式布局。
+- **运维更新**：内置 OTA、运行日志与崩溃记录导出、资料导出。
+
+> 受 Android 系统限制的能力（WiFi / 蓝牙开关、截屏、锁屏、解锁等）及规划中事项，详见 [CHANGELOG.md](CHANGELOG.md)「受系统限制的能力」「规划中 / 待补全」。
+
+## 快速开始
+
+### 服务端
+
+```bash
+cd server
+pip install -r requirements.txt
+
+# 可选：复制配置并修改连接密钥
+cp .env.example .env
+
+# 启动（HTTP + WebSocket 共用 8000 端口）
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+- 面板地址：`http://localhost:8000`
+- 局域网访问：手机与电脑连同一 WiFi，用 `http://<本机 IPv4>:8000`（IP 用 `ipconfig` 查看）
+- Windows 也可直接运行 `server/start-server.bat`。
+
+### Android 客户端
+
+#### 方式一：Android Studio 编译
+1. 用 Android Studio 打开 `client/` 目录。
+2. 同步 Gradle 项目（JDK 17）。
+3. 连接安卓设备或启动模拟器，运行应用。
+
+#### 方式二：命令行编译
+
+```bash
+cd client
+# Windows: gradlew.bat assembleDebug
+# Linux / macOS: ./gradlew assembleDebug
+gradlew.bat assembleDebug
+# APK 输出：app/build/outputs/apk/debug/app-debug.apk
+```
+
+> 构建需 JDK 17（Gradle 8.2）；`minSdk 22`（Android 5.1）、`compileSdk 34`。
+
+### 配置连接
+
+1. 确保电脑与手机在同一局域网。
+2. 启动服务端。
+3. 在安卓端输入服务器地址（如 `http://192.168.1.100:8000`）与连接密钥，或扫码接入。
+4. 连接后在面板选择设备进行控制；按引导授予无障碍、悬浮窗等所需权限。
+
+## 安全说明
+
+- **连接密钥**：设备端与面板端必须使用相同密钥才能建立 WebSocket 连接。
+- 默认密钥：`AwAgent2026`（请通过 `.env` 修改）。
+- 密钥 / Token 无效时 WebSocket 连接被拒绝（close code 4001）。
+- 面板使用会话登录 Token；设备使用独立 Token，凭据在界面默认掩码展示。
+- 生产 / 公网部署前请修改默认密钥，并限制 CORS 来源。
+
+## 项目结构
+
+```
+aw-vw/
+├── server/                          # 服务端
+│   ├── app/
+│   │   ├── main.py                  # 主入口 + 面板/设备 WebSocket
+│   │   ├── auth.py                  # 会话 / 设备 Token / 密钥校验
+│   │   ├── storage.py               # SQLite 审计与命令记录
+│   │   ├── mailer.py                # 邮件通知（可选）
+│   │   ├── apkmeta.py               # APK 版本号解析
+│   │   ├── upload_dedupe.py         # 上传去重
+│   │   ├── routers/                 # devices / commands / audio / files / images / status / ops
+│   │   └── static/
+│   │       └── index.html           # Web 控制面板（单文件）
+│   ├── uploads/                    # 上传文件与 OTA 发布包
+│   ├── .env.example                 # 配置模板
+│   ├── requirements.txt
+│   └── start-server.bat
+├── client/                          # Android 端（Kotlin）
+│   ├── app/                        # AW Agent 被控端
+│   │   └── src/main/
+│   │       ├── AndroidManifest.xml
+│   │       ├── java/org/aw/agent/
+│   │       └── res/                # 布局 / 图标 / 三语字符串 / XML 配置
+│   ├── controller/                 # AW Console 控制端（WebView 壳）
+│   ├── build.gradle
+│   └── gradle/wrapper/
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+├── CONTRIBUTING.md
+└── SECURITY.md
+```
+
+## 技术栈
+
+- **服务端**：Python 3.10+，FastAPI 0.104，Uvicorn 0.24，WebSockets，psutil，qrcode，Pillow，python-dotenv，python-multipart。
+- **前端**：原生 HTML / CSS / JavaScript（单文件面板）。
+- **客户端**：Kotlin，AndroidX（AppCompat / MaterialComponents），OkHttp WebSocket，ZXing 扫码。
+
+## 文档与许可
+
+- [CHANGELOG.md](CHANGELOG.md)：功能特性与版本演进。
+- [CONTRIBUTING.md](CONTRIBUTING.md)：开发环境、分支策略与提交规范。
+- [SECURITY.md](SECURITY.md)：安全策略与漏洞报告渠道。
+- 许可：[MIT](LICENSE)。
+

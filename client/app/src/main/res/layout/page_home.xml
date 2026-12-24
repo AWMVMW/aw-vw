@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="20dp">
+
+        <!-- 标题和扫码入口 -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textSize="28sp"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_gravity="center" />
+
+            <ImageButton
+                android:id="@+id/scanQrBtn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/scan_qr"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_qr_scan" />
+        </FrameLayout>
+
+        <!-- 服务器地址 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/server_url"
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="6dp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp">
+
+            <EditText
+                android:id="@+id/serverUrlInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/example_server"
+                android:textColor="@color/input_text"
+                android:textColorHint="@color/input_hint"
+                android:background="@drawable/bg_input"
+                android:padding="12dp"
+                android:paddingEnd="44dp"
+                android:textSize="15sp"
+                android:inputType="textUri" />
+
+            <ImageView
+                android:id="@+id/clearServerBtn"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:src="@drawable/ic_clear"
+                android:contentDescription="@string/clear_input"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- 连接密钥 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/connection_key"
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="6dp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <EditText
+                android:id="@+id/keyInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/connection_key_hint"
+                android:textColor="@color/input_text"
+                android:textColorHint="@color/input_hint"
+                android:background="@drawable/bg_input"
+                android:padding="12dp"
+                android:paddingEnd="44dp"
+                android:textSize="15sp"
+                android:inputType="text" />
+
+            <ImageView
+                android:id="@+id/clearKeyBtn"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:src="@drawable/ic_clear"
+                android:contentDescription="@string/clear_input"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- 连接按钮 -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/connectBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/connect"
+            android:textColor="#ffffff"
+            android:background="@drawable/bg_btn_blue"
+            android:backgroundTint="@null"
+            android:paddingVertical="11dp"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/startServiceBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reconnect"
+            android:textColor="#ffffff"
+            android:background="@drawable/bg_btn_green"
+            android:backgroundTint="@null"
+            android:paddingVertical="10dp"
+            android:textSize="15sp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/screenBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/start_screen"
+            android:textColor="@color/text_primary"
+            android:background="@drawable/bg_btn_slate"
+            android:backgroundTint="@null"
+            android:paddingVertical="10dp"
+            android:textSize="15sp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/audioBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/audio_stream"
+            android:textColor="@color/text_primary"
+            android:background="@drawable/bg_btn_slate"
+            android:backgroundTint="@null"
+            android:paddingVertical="10dp"
+            android:textSize="15sp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- 连接状态 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_settings_card"
+            android:padding="12dp"
+            android:layout_marginBottom="10dp">
+
+            <View
+                android:id="@+id/statusDot"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:background="@drawable/status_dot_red"
+                android:layout_marginEnd="10dp" />
+
+            <!-- 控制者头像：登录面板的账号头像，未连接时隐藏 -->
+            <FrameLayout
+                android:id="@+id/operatorAvatarBox"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginEnd="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/operatorAvatarText"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:textSize="16sp" />
+
+                <ImageView
+                    android:id="@+id/operatorAvatarImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    android:contentDescription="@string/operator_avatar" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/status_disconnected"
+                android:textColor="@color/status_bad"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 电脑控制端入口说明 -->
+        <TextView
+            android:id="@+id/controlPanelHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_settings_card"
+            android:padding="12dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/control_hint"
+            android:layout_marginBottom="8dp" />
+
+    </LinearLayout>
+</ScrollView>

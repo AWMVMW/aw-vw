@@ -1,0 +1,49 @@
+# ===== Python / 虚拟环境 =====
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+
+# ===== 服务端运行数据（不上传本机数据库与媒体产物） =====
+server/data/
+server/uploads/*
+!server/uploads/.gitkeep
+server/uploads/releases/*
+!server/uploads/releases/.gitkeep
+
+# 本地环境配置（仅保留 .env.example 模板）
+server/.env
+
+# 运行日志 / 错误输出
+*.log
+*.err
+*.err.log
+_uvicorn.err
+_uvicorn.log
+run-*.log
+run.err.log
+run.out.log
+
+# ===== Android 构建产物与本机配置 =====
+client/local.properties
+client/.gradle/
+**/build/
+*.apk
+*.aab
+*.apks
+*.keystore
+*.jks
+
+# ===== 历史备份目录 =====
+backup-before-n1-api22/
+
+# ===== IDE / 系统 =====
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

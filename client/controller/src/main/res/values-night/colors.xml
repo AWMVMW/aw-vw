@@ -1,0 +1,7 @@
+<resources>
+    <color name="screen_bg">#1C1B1F</color>
+    <color name="text_primary">#ECECEC</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="card_bg">#2A292E</color>
+    <color name="divider">#3A393F</color>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0f172a</color>
+    <color name="surface">#1e293b</color>
+    <color name="surface2">#334155</color>
+    <color name="card_border">#293548</color>
+    <color name="divider">#334155</color>
+    <color name="text_primary">#f1f5f9</color>
+    <color name="text_secondary">#94a3b8</color>
+    <color name="input_bg">#1e293b</color>
+    <color name="input_text">#e2e8f0</color>
+    <color name="input_hint">#94a3b8</color>
+    <color name="slate_btn">#334155</color>
+    <color name="dialog_bg">#111c33</color>
+    <color name="bottom_bar">#111a2e</color>
+</resources>
