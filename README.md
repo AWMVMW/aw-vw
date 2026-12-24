@@ -61,6 +61,8 @@
 
 ### 形态一：主控端内嵌服务端（最简单，无需电脑后端）
 
+> 该形态不依赖电脑后端，也没有独立配置文件或 `.env` 入口；内嵌服务端口固定为 18080（HTTP）/ 18081（WS），地址与密钥在被控端接入时填写。
+
 1. 在另一台安卓手机上安装 **AW Console（主控端）**，打开后默认启动本机内嵌服务端。
 2. 被控端与主控端连同一 WiFi，在被控端输入主控端地址（如 `http://192.168.1.100:18080`）与连接密钥，或扫码接入。
 3. 在 Console 面板选择设备进行管控；按引导授予无障碍、悬浮窗等所需权限。
@@ -78,7 +80,7 @@ cp .env.example .env
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-- 面板地址：`http://localhost:8000`
+- 面板地址：`http://localhost:8000`（8000 为电脑后端的 HTTP + WS 共用端口，非手机内嵌形态的 18080）
 - 局域网访问：手机与电脑连同一 WiFi，用 `http://<本机 IPv4>:8000`（IP 用 `ipconfig` 查看）
 - Windows 也可直接运行 `server/start-server.bat`。
 
@@ -110,9 +112,9 @@ gradlew.bat assembleDebug
 
 ## 安全说明
 
-- **连接密钥**：设备端与面板端必须使用相同密钥才能建立 WebSocket 连接。
-- 默认密钥：`AwAgent2026`（请通过 `.env` 修改）。
-- 面板默认账号：`admin` / `12345678`（可由环境变量 `PANEL_ADMIN_USER` / `PANEL_ADMIN_PASSWORD` 覆盖，首登请立即改密）。
+- **连接密钥**：设备端与面板端必须使用相同密钥才能建立 WebSocket 连接。两套形态出厂默认密钥均为 `AwAgent2026`，面板默认账号均为 `admin` / `12345678`，首登请立即改密。
+- **独立 Python 后端（电脑 / 服务器，端口 8000）**：连接密钥、面板账号、端口、监听网卡等可在电脑 `server/.env`（或同名环境变量）覆盖，对应项为 `CONNECT_KEY`、`PANEL_ADMIN_USER`、`PANEL_ADMIN_PASSWORD`、`SERVER_PORT`、`SERVER_HOST`；改完重启服务生效。
+- **内嵌主控端（手机 AW Console，端口 18080 / 18081）**：密钥、面板账号、端口为 App 出厂常量（见 `client/controller` 内 `ServerConfig.kt`），手机上不提供 `.env` 文件或环境变量入口，无法在手机内修改；如需更换须改源码并重新打包 APK。
 - 密钥 / Token 无效时 WebSocket 连接被拒绝（close code 4001）。
 - 面板使用会话登录 Token；设备使用独立 Token，凭据在界面默认掩码展示。
 - 生产 / 公网部署前请修改默认密钥，并限制 CORS 来源。
