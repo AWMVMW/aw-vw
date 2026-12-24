@@ -85,7 +85,7 @@ aw-vw/
 - **Python 包改名**：`app` → `vw_server`，替换全部 `from app.` / `import app.` 与启动脚本、`.venv`、IDE 配置；静态资源目录跟随迁移。
 
 ### 凭据与标识（#144 / #145 已落地）
-- 连接密钥：服务端与安卓端统一为 `AwAgent2026`（可用 `.env` 的 `CONNECT_KEY` 覆盖）。
+- 连接密钥：两套形态出厂统一为 `AwAgent2026`。独立 Python 后端可在电脑 `.env` 的 `CONNECT_KEY` 覆盖；内嵌主控端写死在 `ServerConfig.kt`，手机上不提供 `.env` / 环境变量入口，如需更换须改源码重新打包。
 - 深链 scheme：`awconnect`。
 - 反馈邮箱：`awmvmw@gmail.com`（保留不变）。
 - 变更密钥 / scheme 会导致存量设备握手失效，需卸载重装 / 重新扫码注册。
