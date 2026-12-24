@@ -61,6 +61,8 @@ The server capability has two parallel implementations, matching two deployment 
 
 ### Setup A: embedded server in the controller (simplest, no PC backend)
 
+> This setup has no PC backend and no standalone config file or `.env` entry. The embedded service listens on fixed ports 18080 (HTTP) / 18081 (WS); enter the address and key when pairing the agent.
+
 1. Install **AW Console** on another Android phone; on launch it starts the local embedded service by default.
 2. Put the agent and controller on the same Wi-Fi; on the agent enter the controller's address (e.g. `http://192.168.1.100:18080`) and connection key, or pair by QR code.
 3. Pick a device in the Console panel to control; grant accessibility, overlay and other required permissions when prompted.
@@ -78,7 +80,7 @@ cp .env.example .env
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-- Panel: `http://localhost:8000`
+- Panel: `http://localhost:8000` (8000 is the PC backend's shared HTTP + WS port; the embedded phone setup uses 18080 instead)
 - LAN access: put the phone and PC on the same Wi-Fi, then open `http://<your LAN IPv4>:8000` (find the IP with `ipconfig`).
 - On Windows you can also run `server/start-server.bat` directly.
 
@@ -110,9 +112,9 @@ gradlew.bat assembleDebug
 
 ## Security notes
 
-- **Connection key**: the agent and panel must use the same key to establish the WebSocket connection.
-- Default key: `AwAgent2026` (change it via `.env`).
-- Default panel account: `admin` / `12345678` (override with `PANEL_ADMIN_USER` / `PANEL_ADMIN_PASSWORD`; change the password on first login).
+- **Connection key**: the agent and panel must use the same key to establish the WebSocket connection. Both setups ship with the default key `AwAgent2026` and panel account `admin` / `12345678`; change the password on first login.
+- **Standalone Python backend (PC / server, port 8000)**: the connection key, panel account, port and bind host can be overridden on the PC via `server/.env` (or the matching environment variables) — `CONNECT_KEY`, `PANEL_ADMIN_USER`, `PANEL_ADMIN_PASSWORD`, `SERVER_PORT`, `SERVER_HOST`; restart the service after changes.
+- **Embedded controller (Android AW Console, ports 18080 / 18081)**: the key, panel account and ports are built-in app constants (see `ServerConfig.kt` in `client/controller`). The phone exposes no `.env` file or environment-variable entry, so they cannot be changed on-device; to alter them you must edit the source and rebuild the APK.
 - An invalid key / token causes the WebSocket connection to be rejected (close code 4001).
 - The panel uses a session login token; devices use independent tokens. Credentials are masked in the UI by default.
 - Before production / public deployment, change the default key and restrict CORS origins.
